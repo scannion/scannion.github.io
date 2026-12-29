@@ -6,7 +6,14 @@
   <meta name="color-scheme" content="dark">
   <meta name="referrer" content="no-referrer">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdn.sheetjs.com https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://unpkg.com; style-src 'self'; connect-src https:; img-src 'self' data:; font-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
-  <meta name="description" content="Scannion: anonimización de datos, revisión DNS y análisis local de correos y logs, sin backend.">
+  <meta name="description" content="Scannion ofrece herramientas gratuitas de seguridad y privacidad en el navegador. Anonimiza cédulas, RUC y correos en CSV o Excel para apoyar la LOPDP de Ecuador. Revisa DNS y analiza metadatos, correos y logs sin subir archivos.">
+  <meta name="keywords" content="anonimizar datos LOPDP Ecuador, limpiar metadatos PDF, escáner DNS DMARC SPF, analizador logs EML, ciberseguridad en el navegador, Scannion">
+  <link rel="canonical" href="https://scannion.github.io/">
+  <meta property="og:title" content="Scannion · Auditoría de ciberseguridad y privacidad local">
+  <meta property="og:description" content="Anonimiza datos, revisa DNS y analiza metadatos e incidentes desde tu navegador. Los archivos se procesan en tu dispositivo. Plan gratuito disponible.">
+  <meta property="og:url" content="https://scannion.github.io/">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="es_EC">
   <title>Scannion · Auditoría y privacidad local</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 40 40%27%3E%3Crect width=%2740%27 height=%2740%27 rx=%2710%27 fill=%27%2353e5bb%27/%3E%3Ctext x=%2720%27 y=%2729%27 text-anchor=%27middle%27 font-family=%27sans-serif%27 font-weight=%27700%27 font-size=%2728%27 fill=%27%23090e17%27%3ES%3C/text%3E%3C/svg%3E">
   <link rel="stylesheet" href="styles.css">
@@ -18,6 +25,73 @@
   <script defer src="app.js"></script>
   <script defer src="modules-core.js"></script>
   <script defer src="modules-extended.js"></script>
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "SoftwareApplication",
+      "name": "Scannion",
+      "url": "https://scannion.github.io/",
+      "applicationCategory": "SecurityApplication",
+      "operatingSystem": "Web Browser",
+      "description": "Scannion ofrece herramientas gratuitas de seguridad y privacidad en el navegador. Anonimiza cédulas, RUC y correos en CSV o Excel para apoyar la LOPDP de Ecuador. Revisa DNS y analiza metadatos, correos y logs sin subir archivos.",
+      "offers": {
+        "@type": "Offer",
+        "name": "Plan gratuito",
+        "price": "0",
+        "priceCurrency": "USD",
+        "url": "https://scannion.github.io/"
+      },
+      "featureList": [
+        "Anonimización de CSV y XLSX con detección de cédulas y RUC ecuatorianos",
+        "Auditoría de DNS, SPF, DMARC y cabeceras HTTPS",
+        "Análisis local de correos EML y logs de servidor",
+        "Inspección local de JPG, PNG y PDF, con limpieza de metadatos en Pro",
+        "Borradores de avisos de privacidad y textos LOPDP Ecuador",
+        "Inventario de subdominios observados en certificados públicos de crt.sh",
+        "Generación local de contraseñas y frases de paso"
+      ]
+    }
+  </script>
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "¿Cómo anonimizar datos para la LOPDP en Ecuador sin subir archivos?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Abre el Anonimizador de datos, carga un CSV o XLSX y revisa la vista previa. Scannion detecta cédulas ecuatorianas, RUC, correos, teléfonos y columnas de nombres. El plan gratuito permite descargar hasta 20 filas enmascaradas. El archivo se procesa en tu navegador. Revisa los datos restantes y el riesgo de reidentificación antes de compartirlo."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "¿Scannion envía mis archivos a un servidor?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Los archivos y textos se procesan en la memoria del navegador. Las consultas externas envían los dominios que ingresas a Google DNS o crt.sh. La comprobación HTTPS opcional contacta el sitio evaluado y la verificación de licencias comerciales envía la clave a Gumroad."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "¿Qué incluye el plan gratuito de Scannion?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Incluye anonimización de hasta 20 filas por descarga, análisis de hasta 100 líneas de correo o logs, consultas DNS, inspección de metadatos, vista previa de un aviso de privacidad, hasta 10 subdominios y generación local de contraseñas. Las exportaciones avanzadas, la limpieza de metadatos y otras funciones ampliadas forman parte de Pro."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "¿Usar Scannion garantiza el cumplimiento de la LOPDP?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Scannion apoya el cumplimiento al reducir la exposición de datos y facilitar la revisión de controles. El cumplimiento depende de las prácticas y obligaciones de cada organización. Revisa los resultados y adapta los textos legales antes de utilizarlos."
+          }
+        }
+      ]
+    }
+  </script>
 </head>
 <body>
   <a class="skip" href="#workspace">Saltar a herramientas</a>
@@ -152,6 +226,25 @@
         <p>Las verificaciones DNS, HTTPS y de correo ayudan a documentar hallazgos y priorizar controles. Consulta las guías y canales oficiales para tu organización.</p>
         <p><a href="https://www.telecomunicaciones.gob.ec/">MINTEL</a> · <a href="https://www.ecucert.gob.ec/">EcuCERT</a></p>
       </div>
+    </section>
+    <section id="preguntas-frecuentes" class="card result-card" aria-labelledby="faqTitle">
+      <h2 id="faqTitle">Preguntas frecuentes</h2>
+      <details class="finding">
+        <summary>¿Cómo anonimizar datos para la LOPDP en Ecuador sin subir archivos?</summary>
+        <p>Abre el Anonimizador de datos, carga un CSV o XLSX y revisa la vista previa. Scannion detecta cédulas ecuatorianas, RUC, correos, teléfonos y columnas de nombres. El plan gratuito permite descargar hasta 20 filas enmascaradas. El archivo se procesa en tu navegador. Revisa los datos restantes y el riesgo de reidentificación antes de compartirlo.</p>
+      </details>
+      <details class="finding">
+        <summary>¿Scannion envía mis archivos a un servidor?</summary>
+        <p>Los archivos y textos se procesan en la memoria del navegador. Las consultas externas envían los dominios que ingresas a Google DNS o crt.sh. La comprobación HTTPS opcional contacta el sitio evaluado y la verificación de licencias comerciales envía la clave a Gumroad.</p>
+      </details>
+      <details class="finding">
+        <summary>¿Qué incluye el plan gratuito de Scannion?</summary>
+        <p>Incluye anonimización de hasta 20 filas por descarga, análisis de hasta 100 líneas de correo o logs, consultas DNS, inspección de metadatos, vista previa de un aviso de privacidad, hasta 10 subdominios y generación local de contraseñas. Las exportaciones avanzadas, la limpieza de metadatos y otras funciones ampliadas forman parte de Pro.</p>
+      </details>
+      <details class="finding">
+        <summary>¿Usar Scannion garantiza el cumplimiento de la LOPDP?</summary>
+        <p>Scannion apoya el cumplimiento al reducir la exposición de datos y facilitar la revisión de controles. El cumplimiento depende de las prácticas y obligaciones de cada organización. Revisa los resultados y adapta los textos legales antes de utilizarlos.</p>
+      </details>
     </section>
     <div id="notification" class="notification" role="status" aria-live="polite" hidden></div>
   </main>
