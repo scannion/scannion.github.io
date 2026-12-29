@@ -63,6 +63,7 @@ function updatePlan() {
     $('planBadge').textContent = state.pro ? 'PRO ACTIVO' : 'PLAN GRATUITO';
     $('licenseOpen').textContent = state.pro ? 'Gestionar Licencia Pro' : 'Activar Licencia Pro';
     $('licenseRemove').hidden = !state.pro;
+    $('buyLicense').hidden = state.pro || !$('buyLicense').hasAttribute('href');
     document.dispatchEvent(new Event('scannion:plan'));
 }
 try {
