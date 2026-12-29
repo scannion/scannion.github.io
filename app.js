@@ -1,10 +1,9 @@
 /* Scannion: los documentos solo viven en memoria. No se ejecuta HTML ni fórmulas importadas. */
 'use strict';
 const $ = (id) => document.getElementById(id);
-// Completa ambos valores con los datos públicos del producto antes de vender licencias.
-const GUMROAD_PRODUCT_ID = 'n2v8djewwqZxcMlaK-GR7w==';
-const GUMROAD_PRODUCT_URL = 'https://ionec.gumroad.com/l/pro';
-const LICENSE_STORAGE = 'scannion.pro.activation.v2';
+const PRO_API_URL = document.querySelector('meta[name="scannion-pro-api"]').content.replace(/\/$/, '');
+let proSession;
+let proTimer;
 const state = {
     pro: false,
     workbook: null,
@@ -55,7 +54,8 @@ function openLicense() {
     if (!$('licenseDialog').open) $('licenseDialog').showModal();
 }
 function requirePro() {
-    if (state.pro) return true;
+    if (state.pro && proSession?.expiresAt > Date.now()) return true;
+    if (state.pro) endPro();
     openLicense();
     return false;
 }
@@ -66,101 +66,128 @@ function updatePlan() {
     $('buyLicense').hidden = state.pro || !$('buyLicense').hasAttribute('href');
     document.dispatchEvent(new Event('scannion:plan'));
 }
-try {
-    const saved = JSON.parse(localStorage.getItem(LICENSE_STORAGE));
-    state.pro =
-        saved?.source === 'demo' ||
-        Boolean(
-            GUMROAD_PRODUCT_ID &&
-            saved?.productId === GUMROAD_PRODUCT_ID &&
-            saved?.source === 'gumroad' &&
-            (!saved.expiresAt || saved.expiresAt > Date.now())
-        );
-} catch {
-    /* El almacenamiento puede estar bloqueado. */
+const purchaseUrl = document.querySelector('meta[name="scannion-pro-purchase"]').content;
+if (purchaseUrl) {
+    try {
+        const url = new URL(purchaseUrl);
+        if (url.protocol === 'https:' && !url.username && !url.password && !url.port &&
+            (url.hostname === 'gumroad.com' || url.hostname.endsWith('.gumroad.com')) &&
+            /^\/l\/[^/]+/.test(url.pathname)) {
+            $('buyLicense').href = url.href;
+            $('buyLicense').hidden = false;
+        }
+    } catch { /* El enlace de compra seguirá oculto hasta que esté configurado. */ }
 }
+
 $('licenseOpen').addEventListener('click', openLicense);
 $('licenseClose').addEventListener('click', () => $('licenseDialog').close());
-if (GUMROAD_PRODUCT_URL) $('buyLicense').href = GUMROAD_PRODUCT_URL;
-async function verifyLicense(key) {
-    if (key === 'SCAN-PRO-2026') return { source: 'demo' };
-    if (!GUMROAD_PRODUCT_ID) throw new Error('La verificación comercial aún no está configurada.');
-    const request = new URLSearchParams({
-        product_id: GUMROAD_PRODUCT_ID,
-        license_key: key,
-        increment_uses_count: 'false',
-    });
-    let response, result;
+
+async function callPro(path, { body, authenticated = false, method = 'GET' } = {}) {
+    if (!PRO_API_URL) throw new Error('El servicio Pro aún no está conectado.');
+    const headers = new Headers();
+    if (body) headers.set('Content-Type', 'application/json');
+    if (authenticated && proSession) headers.set('Authorization', `Bearer ${proSession.token}`);
+    let response;
     try {
-        response = await fetch('https://api.gumroad.com/v2/licenses/verify', {
-            method: 'POST',
-            body: request,
-            credentials: 'omit',
-            redirect: 'error',
-            signal: AbortSignal.timeout(12000),
+        response = await fetch(PRO_API_URL + path, {
+            method, headers, body: body ? JSON.stringify(body) : undefined,
+            credentials: 'omit', cache: 'no-store', redirect: 'error',
+            signal: AbortSignal.timeout(14000),
         });
-        result = await response.json();
     } catch {
-        throw new Error('No se pudo consultar Gumroad. Vuelve a intentarlo.');
+        throw new Error('No se pudo conectar con el servicio Pro.');
     }
-    const purchase = result.purchase;
-    const endDates = [
-        purchase?.subscription_ended_at,
-        purchase?.subscription_cancelled_at,
-        purchase?.subscription_failed_at,
-    ]
-        .map((date) => Date.parse(date))
-        .filter(Number.isFinite);
-    const expiresAt = endDates.length ? Math.min(...endDates) : null;
-    if (
-        !response.ok ||
-        result.success !== true ||
-        !purchase ||
-        purchase.refunded ||
-        purchase.chargebacked ||
-        (purchase.disputed && !purchase.dispute_won) ||
-        (expiresAt !== null && expiresAt <= Date.now())
-    ) {
-        throw new Error('Gumroad no confirmó una licencia activa para este producto.');
+    if (response.status === 204) return;
+    const data = await response.json().catch(() => null);
+    if (!response.ok) {
+        if (response.status === 401 && authenticated) endPro();
+        throw new Error(data?.error || 'El servicio Pro no está disponible.');
     }
-    return { source: 'gumroad', productId: GUMROAD_PRODUCT_ID, expiresAt };
+    if (!data) throw new Error('Respuesta Pro no válida.');
+    return data;
 }
+
+function endPro() {
+    clearTimeout(proTimer);
+    proSession = undefined;
+    state.pro = false;
+    updatePlan();
+}
+
 $('licenseForm').addEventListener('submit', async (event) => {
     event.preventDefault();
     const button = event.currentTarget.querySelector('[type=submit]');
     if (button.disabled) return;
     button.disabled = $('licenseRemove').disabled = true;
+    const input = $('licenseKey');
+    const license = input.value.trim();
+    input.value = '';
     $('licenseMessage').textContent = 'Verificando licencia…';
     try {
-        const verified = await verifyLicense($('licenseKey').value.trim());
-        let persisted = true;
-        try {
-            localStorage.setItem(LICENSE_STORAGE, JSON.stringify(verified));
-        } catch {
-            persisted = false;
+        const result = await callPro('/v1/activate', { method: 'POST', body: { license } });
+        if (!/^[a-f0-9]{64}$/.test(result.token || '') || !Number.isFinite(result.expiresAt) ||
+            result.expiresAt <= Date.now() || result.expiresAt - Date.now() > 9 * 60 * 60 * 1000) {
+            throw new Error('No se recibió una sesión válida.');
         }
-        $('licenseKey').value = '';
+        clearTimeout(proTimer);
+        proSession = result;
+        proTimer = setTimeout(() => { endPro(); notify('Tu sesión Pro venció. Vuelve a activar la licencia.'); }, result.expiresAt - Date.now());
         state.pro = true;
         updatePlan();
         $('licenseDialog').close();
-        notify(persisted ? 'Licencia Pro activada.' : 'Licencia Pro activa durante esta sesión.');
+        notify('Licencia Pro activada para esta sesión.');
     } catch (error) {
         $('licenseMessage').textContent = error.message;
     } finally {
         button.disabled = $('licenseRemove').disabled = false;
     }
 });
-$('licenseRemove').addEventListener('click', () => {
+
+$('licenseRemove').addEventListener('click', async () => {
+    $('licenseRemove').disabled = true;
     try {
-        localStorage.removeItem(LICENSE_STORAGE);
+        await callPro('/v1/logout', { method: 'POST', authenticated: true });
+        notify('Sesión Pro cerrada.');
     } catch {
-        $('licenseMessage').textContent = 'No se pudo eliminar la activación guardada.';
+        notify('La sesión se cerró en este navegador. No se pudo confirmar el cierre en el servidor.');
+    } finally {
+        endPro();
+        $('licenseRemove').disabled = false;
+        $('licenseDialog').close();
+    }
+});
+
+async function pdfFingerprint(blob) {
+    const hash = await crypto.subtle.digest('SHA-256', await blob.arrayBuffer());
+    return Array.from(new Uint8Array(hash), byte => byte.toString(16).padStart(2, '0')).join('');
+}
+
+$('receiptVerifyForm').addEventListener('submit', async event => {
+    event.preventDefault();
+    const result = $('receiptVerifyStatus');
+    const code = $('receiptCode').value.trim().toLowerCase();
+    const file = $('receiptPdf').files[0];
+    if (!/^[a-f0-9]{32}$/.test(code) || !file || file.size > 25 * 1024 * 1024) {
+        result.textContent = 'Usa un código de 32 caracteres hexadecimales y un PDF de hasta 25 MB.';
         return;
     }
-    state.pro = false;
-    updatePlan();
-    $('licenseDialog').close();
-    notify('Licencia desactivada.');
+    const button = $('receiptVerifyButton');
+    button.disabled = true;
+    result.textContent = 'Verificando…';
+    try {
+        const receipt = await callPro(`/v1/receipts/${code}`);
+        if (!/^[a-f0-9]{64}$/.test(receipt.sha256 || '') || !Number.isFinite(receipt.issuedAt)) {
+            throw new Error('La constancia devuelta no es válida.');
+        }
+        const matches = await pdfFingerprint(file) === receipt.sha256;
+        result.textContent = matches
+            ? `El PDF coincide con la constancia emitida el ${new Date(receipt.issuedAt).toLocaleString('es-EC')}.`
+            : 'El PDF no coincide con esta constancia.';
+    } catch (error) {
+        result.textContent = error.message;
+    } finally {
+        button.disabled = false;
+    }
 });
 const tabs = [...document.querySelectorAll('[role="tab"]')];
 function selectTab(tab) {
@@ -189,7 +216,7 @@ tabs.forEach((tab, index) => {
 });
 
 // Exportación PDF compartida. Solo se escribe texto, sin enlaces activos ni HTML.
-function savePdf(filename, title, sections) {
+function buildPdf(title, sections) {
     if (!hasLibrary('jspdf')) return;
     try {
         const pdf = new window.jspdf.jsPDF();
@@ -234,10 +261,14 @@ function savePdf(filename, title, sections) {
             pdf.setFontSize(8);
             pdf.text(`Scannion | ${page}/${pdf.getNumberOfPages()}`, 18, 287);
         }
-        pdf.save(filename);
+        return pdf;
     } catch {
         notify('No se pudo generar el PDF en este navegador.', true);
     }
+}
+
+function savePdf(filename, title, sections) {
+    buildPdf(title, sections)?.save(filename);
 }
 
 $('frameworkLink').addEventListener('click', () => {

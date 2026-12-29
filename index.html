@@ -6,6 +6,8 @@
   <meta name="color-scheme" content="dark">
   <meta name="referrer" content="no-referrer">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdn.sheetjs.com https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://unpkg.com https://www.clarity.ms https://scripts.clarity.ms; style-src 'self'; connect-src https:; img-src 'self' data: https://*.clarity.ms; font-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="scannion-pro-api" content="https://scannion-pro.scannion.workers.dev">
+  <meta name="scannion-pro-purchase" content="https://ionec.gumroad.com/l/pro">
   <meta name="description" content="Scannion ofrece herramientas gratuitas de seguridad y privacidad en el navegador. Anonimiza cédulas, RUC y correos en CSV o Excel para apoyar la LOPDP de Ecuador. Revisa DNS y analiza metadatos, correos y logs sin subir archivos.">
   <meta name="keywords" content="anonimizar datos LOPDP Ecuador, limpiar metadatos PDF, escáner DNS DMARC SPF, analizador logs EML, ciberseguridad en el navegador, Scannion">
   <link rel="canonical" href="https://scannion.github.io/">
@@ -97,14 +99,14 @@
   <a class="skip" href="#workspace">Saltar a herramientas</a>
   <header class="header wrap">
     <a class="brand" href="./" aria-label="Scannion, inicio"><span class="brand-mark" aria-hidden="true">S</span><span>Scannion<span class="brand-dot">.</span></span></a>
-    <div class="header-actions"><span id="planBadge" class="badge">PLAN GRATUITO</span><a id="buyLicense" href="https://ionec.gumroad.com/l/pro" class="button" target="_blank" rel="noopener noreferrer">Obtener Licencia Pro (desde $9)</a><button id="licenseOpen" class="button primary">Activar Licencia Pro</button></div>
+    <div class="header-actions"><span id="planBadge" class="badge">PLAN GRATUITO</span><a id="buyLicense" class="button" hidden target="_blank" rel="noopener noreferrer">Obtener Licencia Pro (desde $9)</a><button id="licenseOpen" class="button primary">Activar Licencia Pro</button></div>
   </header>
   <main class="wrap" id="workspace" data-clarity-mask="true">
     <section class="hero">
       <div class="eyebrow"><span class="status-dot"></span> LOCAL FIRST / PRIVACIDAD POR DISEÑO</div>
       <h1>Tu información.<br><span>Bajo tu control.</span></h1>
       <p class="subtitle">Suite de Auditoría y Privacidad Local (100% en tu navegador - Tus datos nunca salen de tu equipo)</p>
-      <p class="muted privacy">Los archivos y textos se procesan en memoria, sin subirse ni guardarse. Se guarda el estado de activación y, si eliges la analítica opcional, tu preferencia. Las consultas externas envían el dominio a Google DNS o crt.sh y la clave comercial a Gumroad. La revisión HTTPS opcional contacta al sitio. Las librerías se cargan desde CDN.</p>
+      <p class="muted privacy">Los archivos y textos se procesan en memoria, sin subirse ni guardarse. La sesión Pro se conserva en memoria. Si eliges la analítica opcional, tu preferencia se guarda. Las consultas externas envían el dominio a Google DNS o crt.sh. El servicio Pro verifica tu clave con Gumroad y, cuando solicitas una constancia, recibe solo la huella del informe. La revisión HTTPS opcional contacta al sitio. Las librerías se cargan desde CDN.</p>
       <div class="hero-tags"><span>◇ Sin backend</span><span>◇ Sin registro</span><span>◇ Preparado para GitHub Pages</span></div>
     </section>
     <nav class="tabs" role="tablist" aria-label="Herramientas de auditoría">
@@ -146,6 +148,20 @@
       </details>
       <div id="scanResults" class="card result-card"><div class="empty-state"><span aria-hidden="true">◎</span>Ingresa un dominio para ver su evaluación.</div></div>
       <div class="export-bar"><p>El puntaje resume SPF, DMARC y el esquema indicado. Revisa por separado las cabeceras y el aviso de privacidad.</p><button id="pdfDownload" class="button" disabled>Descargar Informe Ejecutivo PDF <span class="pro-tag">PRO</span></button></div>
+      <details class="card result-card">
+        <summary>Constancias de informes</summary>
+        <p>Una constancia permite comprobar que un PDF coincide con el archivo cuya huella registró Scannion. La constancia no valida los hallazgos. Para emitirla, se envía solo la huella SHA-256.</p>
+        <button id="pdfAttest" class="button" type="button" disabled>Emitir constancia y descargar PDF <span class="pro-tag">PRO</span></button>
+        <p id="receiptIssueStatus" class="report-lines" role="status"></p>
+        <form id="receiptVerifyForm">
+          <label for="receiptCode">Código de constancia</label>
+          <input id="receiptCode" maxlength="32" spellcheck="false" autocomplete="off" required>
+          <label for="receiptPdf">PDF que quieres verificar</label>
+          <input id="receiptPdf" type="file" accept=".pdf,application/pdf" required>
+          <button id="receiptVerifyButton" class="button spaced" type="submit">Verificar PDF</button>
+        </form>
+        <p id="receiptVerifyStatus" role="status"></p>
+      </details>
     </section>
     <section id="panel-local" class="panel" role="tabpanel" aria-labelledby="tab-local" hidden>
       <div class="section-head"><div><div class="eyebrow">TRIAJE DE INCIDENTES</div><h2>Encuentra señales entre las líneas.</h2><p>Analiza cabeceras, enlaces y errores sin enviar su contenido.</p></div><span class="chip">EML / TXT / LOG</span></div>
@@ -261,6 +277,6 @@
     <div><strong>Marco Legal Ecuador</strong><p>Scannion ayuda a reducir la exposición de datos, documentar controles y revisar señales de incidentes.</p><button id="frameworkLink" class="button">Ver marco legal</button></div>
     <p class="official-links"><a href="https://www.spdp.gob.ec/">SPDP</a><a href="https://www.asambleanacional.gob.ec/">Asamblea Nacional</a><a href="https://www.funcionjudicial.gob.ec/">Función Judicial</a><a href="https://www.fiscalia.gob.ec/">Fiscalía</a><a href="https://www.telecomunicaciones.gob.ec/">MINTEL</a><a href="https://www.ecucert.gob.ec/">EcuCERT</a></p>
   </footer>
-  <dialog id="licenseDialog" data-clarity-mask="true" aria-labelledby="licenseTitle"><form id="licenseForm"><div class="dialog-head"><span class="eyebrow">SCANNION PRO</span><button id="licenseClose" type="button" class="icon-button" aria-label="Cerrar modal">×</button></div><h2 id="licenseTitle">Amplía tu espacio de trabajo.</h2><p>Archivos completos, análisis sin límite comercial e informes exportables.</p><label for="licenseKey">Clave de licencia</label><input id="licenseKey" placeholder="Clave de Gumroad o de prueba" autocomplete="off" required><p class="muted">Gumroad recibe la clave comercial para verificarla. Para probar Pro localmente, usa SCAN-PRO-2026.</p><p id="licenseMessage" role="status"></p><button class="button primary full" type="submit">Activar Licencia Pro</button><button id="licenseRemove" type="button" class="button full" hidden>Desactivar en este navegador</button></form></dialog>
+  <dialog id="licenseDialog" data-clarity-mask="true" aria-labelledby="licenseTitle"><form id="licenseForm"><div class="dialog-head"><span class="eyebrow">SCANNION PRO</span><button id="licenseClose" type="button" class="icon-button" aria-label="Cerrar modal">×</button></div><h2 id="licenseTitle">Amplía tu espacio de trabajo.</h2><p>Archivos completos, análisis sin límite comercial e informes exportables.</p><label for="licenseKey">Clave de licencia</label><input id="licenseKey" type="password" placeholder="Clave de Gumroad" autocomplete="off" maxlength="128" required><p class="muted">Scannion verifica tu clave con Gumroad. La sesión Pro dura hasta 8 horas y se cierra al recargar la página.</p><p id="licenseMessage" role="status"></p><button class="button primary full" type="submit">Activar Licencia Pro</button><button id="licenseRemove" type="button" class="button full" hidden>Desactivar en este navegador</button></form></dialog>
 </body>
 </html>

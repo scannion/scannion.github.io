@@ -21,7 +21,7 @@ Las dependencias se cargan con `defer` antes de los módulos. El controlador emi
 | [EXIF-js](https://cdn.jsdelivr.net/npm/exif-js) | Etiquetas EXIF JPEG y EXIF embebido en PNG. |
 | [PDF-lib](https://unpkg.com/pdf-lib/dist/pdf-lib.min.js) | Propiedades de PDF y eliminación de bloques de metadatos. Canvas recodifica las imágenes. |
 
-Los scripts CDN se ejecutan en el origen de la página. Revisa estas dependencias antes de actualizarlas o introducir otras. Los únicos destinos previstos de consultas son los CDN al cargar, Gumroad al verificar una clave comercial, Google DNS y crt.sh al buscar un dominio y el dominio solicitado si se ejecuta la auditoría HTTPS. Microsoft Clarity recibe analítica de uso solo si el visitante la activa desde el pie de página. La preferencia se guarda localmente, se enmascaran las herramientas y el modal de licencia, y el consentimiento de publicidad se mantiene denegado. No hay intermediario CORS.
+Los scripts CDN se ejecutan en el origen de la página. Revisa estas dependencias antes de actualizarlas o introducir otras. Los únicos destinos previstos de consultas son los CDN al cargar, el Worker y Gumroad al verificar una clave comercial, el Worker al emitir o consultar una constancia, Google DNS y crt.sh al buscar un dominio y el dominio solicitado si se ejecuta la auditoría HTTPS. Microsoft Clarity recibe analítica de uso solo si el visitante la activa desde el pie de página. La preferencia se guarda localmente, se enmascaran las herramientas y el modal de licencia, y el consentimiento de publicidad se mantiene denegado. No hay intermediario CORS.
 
 ## Planes
 
@@ -37,9 +37,11 @@ Los scripts CDN se ejecutan en el origen de la página. Revisa estas dependencia
 
 ## Activación comercial
 
-El botón abre la [ficha de Scannion Pro](https://ionec.gumroad.com/l/pro). Para dirigir compras a un producto concreto, configura su enlace en `GUMROAD_PRODUCT_URL` y verifica que `GUMROAD_PRODUCT_ID` corresponda al mismo producto en `app.js`. En Gumroad, habilita las claves de licencia y mantén el texto del botón alineado con el precio del producto. La verificación usa POST con `product_id`, `license_key` e `increment_uses_count=false`. El navegador guarda la fuente de activación, el producto y, si viene informado, el vencimiento. Una activación guardada no se revalida en segundo plano porque la clave no se guarda. [Documentación de Gumroad](https://gumroad.com/help/article/76-license-keys)
+La nueva integración usa Cloudflare Worker y D1 en [_pro](_pro). El navegador envía la clave al Worker, que verifica con Gumroad el producto y el estado de la compra. D1 conserva el identificador de venta, la fecha de verificación y sesiones temporales con el token almacenado como huella. No se guardan claves de Gumroad, correos ni documentos. La sesión se mantiene en memoria del navegador y vence en un máximo de ocho horas.
 
-`SCAN-PRO-2026` activa la demostración solicitada y está disponible en el código estático. Los controles Free/Pro se ejecutan en el navegador y pueden modificarse en él. Para vender acceso exclusivo, la demo y el control comercial deben revisarse antes del lanzamiento.
+La emisión de constancias es la prestación controlada por el servidor. El navegador genera el PDF y envía su huella SHA-256 si el usuario pide emitir una constancia. D1 registra la huella y un código aleatorio. Un tercero puede usar ese código y comparar el PDF localmente. El resultado acredita coincidencia con una huella registrada en línea, sin avalar el contenido del informe. El resto de las herramientas sigue ejecutándose en el navegador y su interfaz no constituye un control de acceso del servidor.
+
+Consulta [el procedimiento de despliegue](_pro/README.md). La demo pública se retira al publicar esta versión del frontend.
 
 ## Límites operativos
 

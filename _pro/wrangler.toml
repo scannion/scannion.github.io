@@ -1,0 +1,24 @@
+name = "scannion-pro"
+main = "worker.mjs"
+compatibility_date = "2026-12-29"
+workers_dev = true
+preview_urls = false
+
+[vars]
+ALLOWED_ORIGIN = "https://scannion.github.io"
+# Confirma que el ID corresponde al producto Pro antes de desplegar.
+GUMROAD_PRODUCT_ID = "n2v8djewwqZxcMlaK-GR7w=="
+
+[[d1_databases]]
+binding = "DB"
+database_name = "scannion-pro"
+database_id = "2ee4a1f3-aeb2-4a29-bfaa-19c3c1ef5163"
+migrations_dir = "migrations"
+
+[[ratelimits]]
+name = "PRO_LIMIT"
+namespace_id = "1001"
+simple = { limit = 10, period = 60 }
+
+[triggers]
+crons = ["17 * * * *"]

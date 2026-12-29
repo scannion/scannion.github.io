@@ -262,7 +262,7 @@ $('scanForm').addEventListener('submit', async event => {
   let parsed;
   try { parsed = parseDomain($('domainInput').value); } catch (error) { notify(error.message, true); return; }
   state.scan = null;
-  $('pdfDownload').disabled = true;
+  $('pdfDownload').disabled = $('pdfAttest').disabled = true;
   $('scanButton').disabled = true;
   $('scanButton').textContent = 'Consultando DNS…';
   $('scanResults').setAttribute('aria-busy', 'true');
@@ -271,7 +271,7 @@ $('scanForm').addEventListener('submit', async event => {
     const [txt, mx, dmarc] = await Promise.all([dnsQuery(parsed.domain, 'TXT'), dnsQuery(parsed.domain, 'MX'), dnsQuery(`_dmarc.${parsed.domain}`, 'TXT')]);
     state.scan = evaluateDns(parsed, txt, mx, dmarc);
     renderScan(state.scan);
-    $('pdfDownload').disabled = false;
+    $('pdfDownload').disabled = $('pdfAttest').disabled = false;
   } catch { notify('No se pudo completar la evaluación. Vuelve a intentarlo.', true); }
   finally {
     $('scanButton').disabled = false;
@@ -279,14 +279,43 @@ $('scanForm').addEventListener('submit', async event => {
     $('scanResults').removeAttribute('aria-busy');
   }
 });
-$('pdfDownload').addEventListener('click', () => {
-  if (!state.scan || !requirePro()) return;
+function executiveReport() {
   const { domain, date, unknown, risk, findings } = state.scan;
   const summary = unknown ? 'Puntaje DNS no disponible.' : `Puntaje de riesgo: ${risk}/100 (SPF, DMARC y esquema HTTP).`;
   const sections = [{ text: `${domain} | ${date} UTC\n${summary}` },
     ...findings.map(item => ({ title: item.title, text: `${item.detail}\n${item.recommendation}` }))];
   if (headerAudit?.domain === domain) sections.push({ title: 'Auditoría de cabeceras', text: headerAudit.text });
-  savePdf(`Scannion_${domain}.pdf`, 'Informe ejecutivo de seguridad', sections);
+  return { filename: `Scannion_${domain}.pdf`, sections };
+}
+
+$('pdfDownload').addEventListener('click', () => {
+  if (!state.scan || !requirePro()) return;
+  const { filename, sections } = executiveReport();
+  savePdf(filename, 'Informe ejecutivo de seguridad', sections);
+});
+
+$('pdfAttest').addEventListener('click', async () => {
+  if (!state.scan || !requirePro()) return;
+  const button = $('pdfAttest');
+  const status = $('receiptIssueStatus');
+  button.disabled = true;
+  status.textContent = 'Emitiendo constancia…';
+  try {
+    const { filename, sections } = executiveReport();
+    const pdf = buildPdf('Informe ejecutivo de seguridad', sections);
+    if (!pdf) throw new Error('No se pudo preparar el PDF.');
+    const file = pdf.output('blob');
+    const receipt = await callPro('/v1/receipts', {
+      method: 'POST', authenticated: true, body: { sha256: await pdfFingerprint(file) }
+    });
+    if (!/^[a-f0-9]{32}$/.test(receipt.id || '')) throw new Error('No se recibió un código válido.');
+    download(file, filename);
+    status.textContent = `Constancia de ${filename}: ${receipt.id}. Guarda este código junto con el PDF descargado.`;
+  } catch (error) {
+    status.textContent = error.message;
+  } finally {
+    button.disabled = !state.scan;
+  }
 });
 
 let headerAudit;
