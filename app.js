@@ -46,9 +46,8 @@ function download(blob, filename) {
     const link = element('a');
     link.href = url;
     link.download = filename;
-    document.body.append(link);
+    // A detached link keeps the filename out of page analytics and DOM snapshots.
     link.click();
-    link.remove();
     setTimeout(() => URL.revokeObjectURL(url), 30000);
 }
 function openLicense() {
@@ -245,3 +244,54 @@ $('frameworkLink').addEventListener('click', () => {
     selectTab(tab);
     tab.focus();
 });
+
+// The Clarity tag is loaded only after an explicit choice to enable analytics.
+(() => {
+    const button = $('analyticsToggle');
+    const status = $('analyticsStatus');
+    const key = 'scannion.analytics.v1';
+    let enabled = false;
+    let saved = false;
+
+    function startClarity() {
+        enabled = true;
+        button.textContent = 'Desactivar analítica';
+        status.textContent = 'Analítica activada.';
+        window.clarity = window.clarity || function () {
+            (window.clarity.q = window.clarity.q || []).push(arguments);
+        };
+        window.clarity('consentv2', { ad_Storage: 'denied', analytics_Storage: 'granted' });
+        const tag = document.createElement('script');
+        tag.async = true;
+        tag.src = 'https://www.clarity.ms/tag/100rdzy0ljz?ref=bwt';
+        tag.addEventListener('error', () => {
+            status.textContent = 'El navegador no pudo cargar Clarity.';
+        });
+        document.head.append(tag);
+    }
+
+    try {
+        saved = localStorage.getItem(key) === 'enabled';
+        if (saved) startClarity();
+    } catch { /* Sin almacenamiento, la preferencia se limita a la página actual. */ }
+
+    button.disabled = false;
+    button.addEventListener('click', () => {
+        if (enabled) {
+            try {
+                if (saved) localStorage.removeItem(key);
+            } catch {
+                status.textContent = 'No se pudo borrar la preferencia. Cierra esta página para terminar la sesión.';
+                return;
+            }
+            window.clarity('consentv2', { ad_Storage: 'denied', analytics_Storage: 'denied' });
+            location.reload();
+            return;
+        }
+        try {
+            localStorage.setItem(key, 'enabled');
+            saved = true;
+        } catch { /* Solo esta página. */ }
+        startClarity();
+    });
+})();

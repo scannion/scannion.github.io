@@ -310,6 +310,7 @@ $('legalPdf').addEventListener('click', () => {
 
 let ctInventory;
 let ctToken = 0;
+let ctFallbackUrl;
 function ctEndpoint(domain) {
   return `https://crt.sh/?${new URLSearchParams({ q: `%.${domain}`, output: 'json' })}`;
 }
@@ -347,6 +348,7 @@ function resetCt() {
 $('ctDomain').addEventListener('input', () => {
   ctToken++;
   resetCt();
+  ctFallbackUrl = undefined;
   $('ctLink').hidden = true;
 });
 async function runCt(manual) {
@@ -355,7 +357,7 @@ async function runCt(manual) {
   const token = ++ctToken;
   resetCt();
   const url = ctEndpoint(domain);
-  $('ctLink').href = url;
+  ctFallbackUrl = url;
   $('ctLink').hidden = false;
   $('ctOutput').textContent = 'Procesando el inventario…';
   try {
@@ -375,6 +377,10 @@ async function runCt(manual) {
       : 'No se pudo leer crt.sh desde el navegador. Abre el enlace y pega el JSON de la consulta si el servicio responde.';
   }
 }
+// Keep the looked-up domain out of DOM links and analytics click URLs.
+$('ctLink').addEventListener('click', () => {
+  if (ctFallbackUrl) window.open(ctFallbackUrl, '_blank', 'noopener,noreferrer');
+});
 $('ctForm').addEventListener('submit', event => { event.preventDefault(); runCt(false); });
 $('ctImport').addEventListener('click', () => runCt(true));
 $('ctCsv').addEventListener('click', () => {

@@ -21,7 +21,7 @@ Las dependencias se cargan con `defer` antes de los módulos. El controlador emi
 | [EXIF-js](https://cdn.jsdelivr.net/npm/exif-js) | Etiquetas EXIF JPEG y EXIF embebido en PNG. |
 | [PDF-lib](https://unpkg.com/pdf-lib/dist/pdf-lib.min.js) | Propiedades de PDF y eliminación de bloques de metadatos. Canvas recodifica las imágenes. |
 
-Los scripts CDN se ejecutan en el origen de la página. Revisa estas dependencias antes de actualizarlas o introducir otras. Los únicos destinos previstos de consultas son los CDN al cargar, Gumroad al verificar una clave comercial, Google DNS y crt.sh al buscar un dominio y el dominio solicitado si se ejecuta la auditoría HTTPS. No hay intermediario CORS.
+Los scripts CDN se ejecutan en el origen de la página. Revisa estas dependencias antes de actualizarlas o introducir otras. Los únicos destinos previstos de consultas son los CDN al cargar, Gumroad al verificar una clave comercial, Google DNS y crt.sh al buscar un dominio y el dominio solicitado si se ejecuta la auditoría HTTPS. Microsoft Clarity recibe analítica de uso solo si el visitante la activa desde el pie de página. La preferencia se guarda localmente, se enmascaran las herramientas y el modal de licencia, y el consentimiento de publicidad se mantiene denegado. No hay intermediario CORS.
 
 ## Planes
 
