@@ -69,6 +69,75 @@ async function imageMetadata(buffer, kind) {
   }
   return lines;
 }
+// Chromium builds a styled error document for malformed XML via DOMParser.
+// Read only the XMP fields we display, without creating a DOM or expanding declared entities.
+function readXmpFields(xml) {
+  const fields = new Set(['creator', 'CreatorTool', 'Producer', 'CreateDate', 'ModifyDate', 'title']);
+  const localName = name => name.split(':').at(-1);
+  const entities = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'" };
+  const decode = value => value.replace(/&(?:#x([\da-fA-F]+)|#(\d+)|(amp|lt|gt|quot|apos));|&/g, (entity, hex, decimal, name) => {
+    if (name) return entities[name];
+    const point = hex ? parseInt(hex, 16) : Number(decimal);
+    if (!(point === 9 || point === 10 || point === 13 || (point >= 32 && point <= 0xd7ff) ||
+          (point >= 0xe000 && point <= 0xfffd) || (point >= 0x10000 && point <= 0x10ffff))) {
+      throw new Error('Entidad XML no válida');
+    }
+    return String.fromCodePoint(point);
+  });
+  const tokens = /<!--[\s\S]*?-->|<\?[\s\S]*?\?>|<!\[CDATA\[([\s\S]*?)\]\]>|<\/([\w:.-]+)\s*>|<([\w:.-]+)((?:\s+[\w:.-]+\s*=\s*(?:"[^"<]*"|'[^'<]*'))*)\s*(\/?)>|([^<]+)/y;
+  const attributes = /([\w:.-]+)\s*=\s*("([^"]*)"|'([^']*)')/g;
+  const values = new Map();
+  const description = new Map();
+  const stack = [];
+  let seenRoot = false;
+
+  for (let offset = 0; offset < xml.length;) {
+    tokens.lastIndex = offset;
+    const token = tokens.exec(xml);
+    if (!token) return null;
+    offset = tokens.lastIndex;
+    const [, cdata, close, open, attrs, selfClosing, text] = token;
+
+    if (open) {
+      if (!stack.length) {
+        if (seenRoot) return null;
+        seenRoot = true;
+      }
+      const field = localName(open);
+      const names = new Set();
+      for (const [, name, , doubleQuoted, singleQuoted] of attrs.matchAll(attributes)) {
+        if (names.has(name)) return null;
+        names.add(name);
+        const value = decode(doubleQuoted ?? singleQuoted);
+        const attrField = localName(name);
+        if (field === 'Description' && fields.has(attrField) && !description.has(attrField)) {
+          description.set(attrField, value);
+        }
+      }
+      if (!selfClosing) {
+        const capture = fields.has(field) && !values.has(field) ? [] : null;
+        stack.push({ name: open, field, capture, destination: capture ?? stack.at(-1)?.destination });
+      }
+    } else if (close) {
+      const node = stack.pop();
+      if (node?.name !== close) return null;
+      if (node.capture) values.set(node.field, node.capture.join('').trim());
+    } else if (cdata !== undefined || text !== undefined) {
+      if (!stack.length) {
+        if (cdata !== undefined || text.trim()) return null;
+      } else {
+        const value = cdata ?? decode(text);
+        stack.at(-1).destination?.push(value);
+      }
+    }
+  }
+  if (!seenRoot || stack.length) return null;
+  return [...fields].flatMap(field => {
+    const value = values.get(field) || description.get(field);
+    return value ? [`XMP ${field}: ${value}`] : [];
+  });
+}
+
 function pdfMetadata(pdf) {
   const read = [
     ['Título', 'getTitle'], ['Autor', 'getAuthor'], ['Asunto', 'getSubject'], ['Palabras clave', 'getKeywords'],
@@ -95,14 +164,12 @@ function pdfMetadata(pdf) {
       if (!(stream instanceof PDFRawStream)) continue;
       const bytes = decodePDFRawStream(stream).decode();
       if (bytes.length > 1024 * 1024) continue;
-      const xml = new DOMParser().parseFromString(new TextDecoder().decode(bytes), 'application/xml');
-      for (const field of ['creator', 'CreatorTool', 'Producer', 'CreateDate', 'ModifyDate', 'title']) {
-        const text = xml.getElementsByTagNameNS('*', field)[0]?.textContent.trim();
-        const attr = [...xml.getElementsByTagNameNS('*', 'Description')]
-          .flatMap(node => [...node.attributes]).find(item => item.localName === field)?.value;
-        if (text || attr) lines.push(`XMP ${field}: ${text || attr}`);
-      }
-    } catch { /* Un flujo XMP ilegible sigue contado como metadato. */ }
+      const fields = readXmpFields(new TextDecoder().decode(bytes));
+      if (fields) lines.push(...fields);
+      else lines.push('XMP: bloque detectado, contenido ilegible.');
+    } catch {
+      lines.push('XMP: bloque detectado, contenido ilegible.');
+    }
   }
   return lines;
 }
