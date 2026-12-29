@@ -4,7 +4,7 @@ Este servicio está separado del sitio estático. El directorio `_pro` queda fue
 
 ## Estado actual
 
-El Worker [scannion-pro](https://scannion-pro.scannion.workers.dev/health) y su base D1 ya están desplegados. Esta rama conecta el frontend a ese Worker y al producto de Gumroad. Antes de publicarla en GitHub Pages, verifica una licencia comercial válida de extremo a extremo. La publicación de Pages sigue saliendo de `main`.
+El Worker [scannion-pro](https://scannion-pro.scannion.workers.dev/health) y su base D1 ya están desplegados. El frontend en `main` conecta con ese Worker y el producto de Gumroad. Verifica una licencia comercial válida de extremo a extremo para completar la prueba de compra.
 
 ## Preparar la publicación
 

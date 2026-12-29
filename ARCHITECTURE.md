@@ -41,7 +41,7 @@ La nueva integración usa Cloudflare Worker y D1 en [_pro](_pro). El navegador e
 
 La emisión de constancias es la prestación controlada por el servidor. El navegador genera el PDF y envía su huella SHA-256 si el usuario pide emitir una constancia. D1 registra la huella y un código aleatorio. Un tercero puede usar ese código y comparar el PDF localmente. El resultado acredita coincidencia con una huella registrada en línea, sin avalar el contenido del informe. El resto de las herramientas sigue ejecutándose en el navegador y su interfaz no constituye un control de acceso del servidor.
 
-Consulta [el procedimiento de despliegue](_pro/README.md). La demo pública se retira al publicar esta versión del frontend.
+Consulta [el procedimiento de despliegue](_pro/README.md). El frontend ignora las activaciones de prueba antiguas y elimina su preferencia local al cargar.
 
 ## Límites operativos
 

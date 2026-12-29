@@ -4,6 +4,9 @@ const $ = (id) => document.getElementById(id);
 const PRO_API_URL = document.querySelector('meta[name="scannion-pro-api"]').content.replace(/\/$/, '');
 let proSession;
 let proTimer;
+try {
+    localStorage.removeItem('scannion.pro.activation.v2');
+} catch { /* Las activaciones antiguas se ignoran aunque el almacenamiento esté bloqueado. */ }
 const state = {
     pro: false,
     workbook: null,
@@ -270,6 +273,12 @@ function buildPdf(title, sections) {
 function savePdf(filename, title, sections) {
     buildPdf(title, sections)?.save(filename);
 }
+
+$('openReceipts').addEventListener('click', () => {
+    selectTab($('tab-web'));
+    $('reportReceipts').open = true;
+    $('receiptCode').focus();
+});
 
 $('frameworkLink').addEventListener('click', () => {
     const tab = $('tab-framework');
