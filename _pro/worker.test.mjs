@@ -5,15 +5,18 @@ import { test } from 'node:test';
 import worker from './worker.mjs';
 
 const db = new DatabaseSync(':memory:');
-db.exec(readFileSync(new URL('./migrations/0001_pro.sql', import.meta.url), 'utf8'));
+for (const file of ['0001_pro.sql', '0002_browser_activation.sql']) {
+  db.exec(readFileSync(new URL(`./migrations/${file}`, import.meta.url), 'utf8'));
+}
 const statement = (sql, args = []) => ({
   bind: (...values) => statement(sql, values),
   first: async () => db.prepare(sql).get(...args),
   run: async () => { db.prepare(sql).run(...args); return { success: true }; },
   all: async () => ({ success: true, results: db.prepare(sql).all(...args) }),
-  isRead: /^\s*SELECT/i.test(sql),
+  isRead: /^\s*SELECT|\bRETURNING\b/i.test(sql),
 });
 let allowed = true;
+const rateKeys = [];
 const env = {
   GUMROAD_PRODUCT_ID: 'verified-product',
   ALLOWED_ORIGIN: 'https://scannion.github.io',
@@ -29,17 +32,17 @@ const env = {
       } catch (error) { db.exec('ROLLBACK'); throw error; }
     }
   },
-  PRO_LIMIT: { limit: async () => ({ success: allowed }) }
+  PRO_LIMIT: { limit: async ({ key }) => { rateKeys.push(key); return { success: allowed }; } }
 };
-const request = (path, { method = 'GET', data, token, origin = env.ALLOWED_ORIGIN } = {}) => {
-  const headers = { Origin: origin };
+const request = (path, { method = 'GET', data, token, origin = env.ALLOWED_ORIGIN, ip = '192.0.2.1' } = {}) => {
+  const headers = { Origin: origin, 'CF-Connecting-IP': ip };
   if (data !== undefined) headers['Content-Type'] = 'application/json';
   if (token) headers.Authorization = `Bearer ${token}`;
   return worker.fetch(new Request(`https://worker.example${path}`, {
     method, headers, body: data === undefined ? undefined : JSON.stringify(data)
   }), env);
 };
-const activate = license => request('/v1/activate', { method: 'POST', data: { license } });
+const activate = (license, plan, browserToken, ip) => request('/v1/activate', { method: 'POST', data: { license, plan, browserToken }, ip });
 const issue = (token, sha256 = 'a'.repeat(64)) =>
   request('/v1/receipts', { method: 'POST', data: { sha256 }, token });
 
@@ -101,4 +104,70 @@ test('Pro: la compra valida, el servidor protege la constancia y D1 evita duplic
   assert.equal((await issue(stale.token)).status, 401);
   await worker.scheduled({}, env);
   assert.equal(db.prepare('SELECT count(*) AS n FROM sessions').get().n, 0);
+});
+
+test('Plazos y navegador: vinculación exclusiva, traslado voluntario y límite de intentos por IP', async t => {
+  const now = Date.parse('2026-09-15T12:00:00Z');
+  t.mock.method(Date, 'now', () => now);
+  const sales = {
+    thirty: ['sale-30', 'product-30', '2026-08-20T13:25:00Z'],
+    six: ['sale-6', 'product-6', '2026-08-31T06:15:00Z'],
+    old: ['sale-expired', 'product-30', '2026-07-10T13:25:00Z'],
+    invalidDate: ['sale-invalid-date', 'product-6', 'not-a-date'],
+    short: ['sale-short', 'product-30', '2026-08-16T13:00:00Z']
+  };
+  t.mock.method(globalThis, 'fetch', async (_url, { body }) => {
+    const sale = sales[body.get('license_key')];
+    if (!sale || body.get('product_id') !== sale[1]) return Response.json({ success: false }, { status: 404 });
+    const [sale_id, product_id, sale_timestamp] = sale;
+    return Response.json({ success: true, purchase: { sale_id, product_id, sale_timestamp } });
+  });
+
+  const browserA = '1'.repeat(64), browserB = '2'.repeat(64);
+  assert.equal((await activate('thirty', 'pro30', browserA)).status, 400);
+  env.GUMROAD_PRODUCT_30_ID = 'product-30';
+  env.GUMROAD_PRODUCT_6_ID = 'product-6';
+  try {
+    assert.equal((await activate('thirty', 'legacy')).status, 403);
+    assert.equal((await activate('thirty', 'pro6', browserA)).status, 403);
+    assert.equal((await activate('thirty', 'pro30')).status, 400);
+    assert.equal((await activate('old', 'pro30', browserA)).status, 403);
+    assert.equal((await activate('invalidDate', 'pro6', browserA)).status, 503);
+
+    const first = await activate('thirty', 'pro30', browserA, '192.0.2.1');
+    assert.equal(first.status, 200);
+    const a = await first.json();
+    assert.equal(a.browserBound, true);
+    assert.equal(a.licenseExpiresAt, Date.parse('2026-09-19T13:25:00Z'));
+    assert.equal(a.expiresAt, now + 8 * 60 * 60 * 1000);
+    assert.notEqual(db.prepare('SELECT browser_digest FROM purchases WHERE id = ?').get('sale-30').browser_digest, browserA);
+
+    rateKeys.length = 0;
+    const shared = await activate('thirty', 'pro30', browserB, '203.0.113.2');
+    assert.equal(shared.status, 409);
+    assert.match((await shared.json()).error, /otro navegador/);
+    assert.equal((await activate('thirty', 'pro30', browserB, '192.0.2.1')).status, 409);
+    assert.equal(rateKeys[0], 'activate:203.0.113.2');
+    assert.equal(rateKeys[2], 'activate:192.0.2.1');
+    assert.equal(rateKeys[1], rateKeys[3]);
+    assert.match(rateKeys[1], /^license:[0-9a-f]{64}$/);
+    assert.equal((await issue(a.token)).status, 201);
+
+    const newNetwork = await activate('thirty', 'pro30', browserA, '203.0.113.2');
+    assert.equal(newNetwork.status, 200);
+    const current = await newNetwork.json();
+    assert.equal((await issue(a.token)).status, 401);
+    assert.equal((await request('/v1/browser/release', { method: 'POST', token: a.token })).status, 401);
+    assert.equal((await request('/v1/browser/release', { method: 'POST', token: current.token })).status, 204);
+    assert.equal((await issue(current.token)).status, 401);
+    assert.equal((await activate('thirty', 'pro30', browserB)).status, 200);
+
+    const halfYear = await (await activate('six', 'pro6', browserA)).json();
+    assert.equal(halfYear.licenseExpiresAt, Date.parse('2027-02-28T06:15:00Z'));
+    const nearEnd = await (await activate('short', 'pro30', browserA)).json();
+    assert.equal(nearEnd.expiresAt, Date.parse('2026-09-15T13:00:00Z'));
+  } finally {
+    delete env.GUMROAD_PRODUCT_30_ID;
+    delete env.GUMROAD_PRODUCT_6_ID;
+  }
 });

@@ -66,20 +66,61 @@ function updatePlan() {
     $('planBadge').textContent = state.pro ? 'PRO ACTIVO' : 'PLAN GRATUITO';
     $('licenseOpen').textContent = state.pro ? 'Gestionar Licencia Pro' : 'Activar Licencia Pro';
     $('licenseRemove').hidden = !state.pro;
+    $('licenseRelease').hidden = !state.pro || !proSession?.browserBound;
+    $('licenseValidity').hidden = !state.pro || !Number.isFinite(proSession?.licenseExpiresAt);
+    if (!$('licenseValidity').hidden) {
+        const expiry = new Date(proSession.licenseExpiresAt).toLocaleString('es-EC');
+        $('licenseValidity').textContent = `Vigencia de esta licencia: hasta el ${expiry} (hora local).`;
+    }
     $('buyLicense').hidden = state.pro || !$('buyLicense').hasAttribute('href');
     document.dispatchEvent(new Event('scannion:plan'));
 }
-const purchaseUrl = document.querySelector('meta[name="scannion-pro-purchase"]').content;
-if (purchaseUrl) {
+
+function gumroadUrl(metaName) {
     try {
-        const url = new URL(purchaseUrl);
+        const url = new URL(document.querySelector(`meta[name="${metaName}"]`).content);
         if (url.protocol === 'https:' && !url.username && !url.password && !url.port &&
             (url.hostname === 'gumroad.com' || url.hostname.endsWith('.gumroad.com')) &&
-            /^\/l\/[^/]+/.test(url.pathname)) {
-            $('buyLicense').href = url.href;
-            $('buyLicense').hidden = false;
+            /^\/l\/[^/]+/.test(url.pathname)) return url.href;
+    } catch { /* El producto todavía no tiene un enlace de compra configurado. */ }
+}
+
+const purchaseUrl = gumroadUrl('scannion-pro-purchase');
+if (purchaseUrl) {
+    $('buyLicense').href = purchaseUrl;
+    $('buyLicense').hidden = false;
+}
+for (const [plan, suffix] of [['pro30', '30'], ['pro6', '6']]) {
+    const url = gumroadUrl(`scannion-pro-purchase-${plan}`);
+    if (!url) continue;
+    const link = $(`buyPro${suffix}`);
+    link.href = url;
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    link.hidden = false;
+    $(`${plan}Pending`).hidden = true;
+    $(`licensePlan${suffix}`).disabled = $(`licensePlan${suffix}`).hidden = false;
+    $('licensePlanChoice').hidden = false;
+}
+if (!$('licensePlanChoice').hidden) {
+    $('buyLicense').href = '#proPlans';
+    $('buyLicense').removeAttribute('target');
+    $('buyLicense').textContent = 'Ver planes Pro (desde $9)';
+    $('buyLicense').hidden = false;
+}
+
+function registeredBrowserToken() {
+    const key = 'scannion.pro.browser.v1';
+    try {
+        let token = localStorage.getItem(key);
+        if (!/^[a-f0-9]{64}$/.test(token || '')) {
+            token = Array.from(crypto.getRandomValues(new Uint8Array(32)), n => n.toString(16).padStart(2, '0')).join('');
+            localStorage.setItem(key, token);
         }
-    } catch { /* El enlace de compra seguirá oculto hasta que esté configurado. */ }
+        return token;
+    } catch {
+        throw new Error('Permite el almacenamiento local para vincular la licencia con este navegador.');
+    }
 }
 
 $('licenseOpen').addEventListener('click', openLicense);
@@ -121,13 +162,16 @@ $('licenseForm').addEventListener('submit', async (event) => {
     event.preventDefault();
     const button = event.currentTarget.querySelector('[type=submit]');
     if (button.disabled) return;
-    button.disabled = $('licenseRemove').disabled = true;
+    button.disabled = $('licenseRemove').disabled = $('licenseRelease').disabled = true;
     const input = $('licenseKey');
     const license = input.value.trim();
     input.value = '';
     $('licenseMessage').textContent = 'Verificando licencia…';
     try {
-        const result = await callPro('/v1/activate', { method: 'POST', body: { license } });
+        const plan = $('licensePlan').value;
+        const body = { license, plan };
+        if (plan !== 'legacy') body.browserToken = registeredBrowserToken();
+        const result = await callPro('/v1/activate', { method: 'POST', body });
         if (!/^[a-f0-9]{64}$/.test(result.token || '') || !Number.isFinite(result.expiresAt) ||
             result.expiresAt <= Date.now() || result.expiresAt - Date.now() > 9 * 60 * 60 * 1000) {
             throw new Error('No se recibió una sesión válida.');
@@ -142,12 +186,12 @@ $('licenseForm').addEventListener('submit', async (event) => {
     } catch (error) {
         $('licenseMessage').textContent = error.message;
     } finally {
-        button.disabled = $('licenseRemove').disabled = false;
+        button.disabled = $('licenseRemove').disabled = $('licenseRelease').disabled = false;
     }
 });
 
 $('licenseRemove').addEventListener('click', async () => {
-    $('licenseRemove').disabled = true;
+    $('licenseRemove').disabled = $('licenseRelease').disabled = true;
     try {
         await callPro('/v1/logout', { method: 'POST', authenticated: true });
         notify('Sesión Pro cerrada.');
@@ -155,8 +199,23 @@ $('licenseRemove').addEventListener('click', async () => {
         notify('La sesión se cerró en este navegador. No se pudo confirmar el cierre en el servidor.');
     } finally {
         endPro();
-        $('licenseRemove').disabled = false;
+        $('licenseRemove').disabled = $('licenseRelease').disabled = false;
         $('licenseDialog').close();
+    }
+});
+
+$('licenseRelease').addEventListener('click', async () => {
+    if (!proSession?.browserBound || !window.confirm('¿Liberar este navegador? Se cerrará la sesión y podrás activar el plan en otro navegador.')) return;
+    $('licenseRemove').disabled = $('licenseRelease').disabled = true;
+    try {
+        await callPro('/v1/browser/release', { method: 'POST', authenticated: true });
+        endPro();
+        $('licenseDialog').close();
+        notify('Navegador liberado. Ya puedes usar tu clave en otro navegador.');
+    } catch (error) {
+        $('licenseMessage').textContent = error.message;
+    } finally {
+        $('licenseRemove').disabled = $('licenseRelease').disabled = false;
     }
 });
 

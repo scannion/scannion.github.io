@@ -8,6 +8,8 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdn.sheetjs.com https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://unpkg.com https://www.clarity.ms https://scripts.clarity.ms; style-src 'self'; connect-src https:; img-src 'self' data: https://*.clarity.ms; font-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
   <meta name="scannion-pro-api" content="https://scannion-pro.scannion.workers.dev">
   <meta name="scannion-pro-purchase" content="https://ionec.gumroad.com/l/pro">
+  <meta name="scannion-pro-purchase-pro30" content="">
+  <meta name="scannion-pro-purchase-pro6" content="">
   <meta name="description" content="Scannion ofrece herramientas gratuitas de seguridad y privacidad en el navegador. Anonimiza cédulas, RUC y correos en CSV o Excel para apoyar la LOPDP de Ecuador. Revisa DNS y analiza metadatos, correos y logs sin subir archivos.">
   <meta name="keywords" content="anonimizar datos LOPDP Ecuador, limpiar metadatos PDF, escáner DNS DMARC SPF, analizador logs EML, ciberseguridad en el navegador, Scannion">
   <link rel="canonical" href="https://scannion.github.io/">
@@ -24,7 +26,7 @@
   <!-- Dependencias de lectura y exportación. Los módulos se cargan después del controlador. -->
   <script defer src="https://cdn.jsdelivr.net/npm/exif-js" referrerpolicy="no-referrer"></script>
   <script defer src="https://unpkg.com/pdf-lib/dist/pdf-lib.min.js" referrerpolicy="no-referrer"></script>
-  <script defer src="app.js?v=pro-online"></script>
+  <script defer src="app.js?v=pro-plans"></script>
   <script defer src="modules-core.js?v=pro-online"></script>
   <script defer src="modules-extended.js"></script>
   <script type="application/ld+json">
@@ -256,6 +258,25 @@
         </div>
       </div>
     </section>
+    <section id="proPlans" class="card result-card" aria-labelledby="proPlansTitle">
+      <h2 id="proPlansTitle">Planes Pro</h2>
+      <div class="tool-grid">
+        <div>
+          <h3>Pro 30 días · $9</h3>
+          <p>Un solo pago. Vigencia de 30 días desde la compra.</p>
+          <a id="buyPro30" class="button" hidden>Obtener Pro 30 días</a>
+          <p id="pro30Pending">Compra aún no disponible.</p>
+        </div>
+        <div>
+          <h3>Pro 6 meses · $29</h3>
+          <p>Un solo pago. Vigencia de 6 meses naturales desde la compra.</p>
+          <a id="buyPro6" class="button" hidden>Obtener Pro 6 meses</a>
+          <p id="pro6Pending">Compra aún no disponible.</p>
+        </div>
+      </div>
+      <p>Las licencias de estos dos planes son personales y se vinculan a un perfil de navegador a la vez. No compartas tu clave. Para mudarte, libera el navegador anterior desde «Gestionar Licencia Pro» y actívala en el nuevo.</p>
+      <p>Scannion limita intentos repetidos por IP y por clave para reducir el abuso. Cambiar de red no cancela una licencia. Las compras anteriores conservan sus condiciones.</p>
+    </section>
     <section id="preguntas-frecuentes" class="card result-card" aria-labelledby="faqTitle">
       <h2 id="faqTitle">Preguntas frecuentes</h2>
       <details class="finding">
@@ -290,6 +311,6 @@
     <div><strong>Marco Legal Ecuador</strong><p>Scannion ayuda a reducir la exposición de datos, documentar controles y revisar señales de incidentes.</p><button id="frameworkLink" class="button">Ver marco legal</button></div>
     <p class="official-links"><a href="https://www.spdp.gob.ec/">SPDP</a><a href="https://www.asambleanacional.gob.ec/">Asamblea Nacional</a><a href="https://www.funcionjudicial.gob.ec/">Función Judicial</a><a href="https://www.fiscalia.gob.ec/">Fiscalía</a><a href="https://www.telecomunicaciones.gob.ec/">MINTEL</a><a href="https://www.ecucert.gob.ec/">EcuCERT</a></p>
   </footer>
-  <dialog id="licenseDialog" data-clarity-mask="true" aria-labelledby="licenseTitle"><form id="licenseForm"><div class="dialog-head"><span class="eyebrow">SCANNION PRO</span><button id="licenseClose" type="button" class="icon-button" aria-label="Cerrar modal">×</button></div><h2 id="licenseTitle">Amplía tu espacio de trabajo.</h2><p>Archivos completos, análisis sin límite comercial e informes exportables.</p><label for="licenseKey">Clave de licencia</label><input id="licenseKey" type="password" placeholder="Clave de Gumroad" autocomplete="off" maxlength="128" required><p class="muted">Tu licencia mantiene la vigencia de tu compra en Gumroad. Cada sesión Pro dura hasta 8 horas y termina si recargas la página. Mientras tu licencia siga vigente, puedes ingresar la misma clave para iniciar otra sesión sin pagar de nuevo.</p><p id="licenseMessage" role="status"></p><button class="button primary full" type="submit">Activar Licencia Pro</button><button id="licenseRemove" type="button" class="button full" hidden>Desactivar en este navegador</button></form></dialog>
+  <dialog id="licenseDialog" data-clarity-mask="true" aria-labelledby="licenseTitle"><form id="licenseForm"><div class="dialog-head"><span class="eyebrow">SCANNION PRO</span><button id="licenseClose" type="button" class="icon-button" aria-label="Cerrar modal">×</button></div><h2 id="licenseTitle">Amplía tu espacio de trabajo.</h2><p>Archivos completos, análisis sin límite comercial e informes exportables.</p><div id="licensePlanChoice" hidden><label for="licensePlan">Tipo de compra</label><select id="licensePlan"><option value="legacy">Compra anterior</option><option id="licensePlan30" value="pro30" disabled hidden>Pro 30 días</option><option id="licensePlan6" value="pro6" disabled hidden>Pro 6 meses</option></select></div><label for="licenseKey">Clave de licencia</label><input id="licenseKey" type="password" placeholder="Clave de Gumroad" autocomplete="off" maxlength="128" required><p class="muted">Tu licencia mantiene la vigencia de tu compra en Gumroad. Cada sesión Pro dura hasta 8 horas y termina si recargas la página. Mientras tu licencia siga vigente, puedes ingresar la misma clave para iniciar otra sesión sin pagar de nuevo.</p><p id="licenseValidity" hidden></p><p id="licenseMessage" role="status"></p><button class="button primary full" type="submit">Activar Licencia Pro</button><button id="licenseRemove" type="button" class="button full" hidden>Desactivar en este navegador</button><button id="licenseRelease" type="button" class="button full" hidden>Liberar este navegador</button></form></dialog>
 </body>
 </html>
