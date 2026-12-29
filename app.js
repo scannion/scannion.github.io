@@ -256,7 +256,7 @@ $('frameworkLink').addEventListener('click', () => {
     function startClarity() {
         enabled = true;
         button.textContent = 'Desactivar analítica';
-        status.textContent = 'Analítica activada.';
+        status.textContent = 'Cargando Microsoft Clarity…';
         window.clarity = window.clarity || function () {
             (window.clarity.q = window.clarity.q || []).push(arguments);
         };
@@ -264,9 +264,30 @@ $('frameworkLink').addEventListener('click', () => {
         const tag = document.createElement('script');
         tag.async = true;
         tag.src = 'https://www.clarity.ms/tag/100rdzy0ljz?ref=bwt';
-        tag.addEventListener('error', () => {
-            status.textContent = 'El navegador no pudo cargar Clarity.';
-        });
+        function onScriptEvent(event) {
+            const script = event.target;
+            const isSdk = script instanceof HTMLScriptElement &&
+                script.src.startsWith('https://scripts.clarity.ms/');
+            if (!isSdk && !(script === tag && event.type === 'error')) return;
+            document.removeEventListener('load', onScriptEvent, true);
+            document.removeEventListener('error', onScriptEvent, true);
+            if (event.type === 'load') {
+                status.textContent = 'Analítica activada.';
+                return;
+            }
+            script.remove();
+            tag.remove();
+            delete window.clarity;
+            enabled = false;
+            try {
+                if (saved) localStorage.removeItem(key);
+                saved = false;
+            } catch { /* La preferencia seguirá guardada si el navegador bloquea su eliminación. */ }
+            button.textContent = 'Reintentar analítica';
+            status.textContent = 'Clarity no se pudo cargar. El navegador, una extensión o la red pueden bloquearlo. Puedes seguir usando Scannion.';
+        }
+        document.addEventListener('load', onScriptEvent, true);
+        document.addEventListener('error', onScriptEvent, true);
         document.head.append(tag);
     }
 
