@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdn.sheetjs.com https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://unpkg.com; style-src 'self'; connect-src https:; img-src 'self' data:; font-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="description" content="Scannion: anonimización de datos, revisión DNS y análisis local de correos y logs, sin backend.">
+  <title>Scannion · Auditoría y privacidad local</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 40 40%27%3E%3Crect width=%2740%27 height=%2740%27 rx=%2710%27 fill=%27%2353e5bb%27/%3E%3Ctext x=%2720%27 y=%2729%27 text-anchor=%27middle%27 font-family=%27sans-serif%27 font-weight=%27700%27 font-size=%2728%27 fill=%27%23090e17%27%3ES%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="https://cdn.sheetjs.com/xlsx-latest/package/dist/xlsx.full.min.js" referrerpolicy="no-referrer"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" referrerpolicy="no-referrer"></script>
+  <!-- Dependencias de lectura y exportación. Los módulos se cargan después del controlador. -->
+  <script defer src="https://cdn.jsdelivr.net/npm/exif-js" referrerpolicy="no-referrer"></script>
+  <script defer src="https://unpkg.com/pdf-lib/dist/pdf-lib.min.js" referrerpolicy="no-referrer"></script>
+  <script defer src="app.js"></script>
+  <script defer src="modules-core.js"></script>
+  <script defer src="modules-extended.js"></script>
+</head>
+<body>
+  <a class="skip" href="#workspace">Saltar a herramientas</a>
+  <header class="header wrap">
+    <a class="brand" href="./" aria-label="Scannion, inicio"><span class="brand-mark" aria-hidden="true">S</span><span>Scannion<span class="brand-dot">.</span></span></a>
+    <div class="header-actions"><span id="planBadge" class="badge">PLAN GRATUITO</span><a id="buyLicense" href="https://gumroad.com" class="button" target="_blank" rel="noopener noreferrer">Comprar Licencia ($29/mes)</a><button id="licenseOpen" class="button primary">Activar Licencia Pro</button></div>
+  </header>
+  <main class="wrap" id="workspace">
+    <section class="hero">
+      <div class="eyebrow"><span class="status-dot"></span> LOCAL FIRST / PRIVACIDAD POR DISEÑO</div>
+      <h1>Tu información.<br><span>Bajo tu control.</span></h1>
+      <p class="subtitle">Suite de Auditoría y Privacidad Local (100% en tu navegador - Tus datos nunca salen de tu equipo)</p>
+      <p class="muted privacy">Los archivos y textos se procesan en memoria, sin subirse ni guardarse. Solo se guarda el estado de activación. Las consultas externas envían el dominio a Google DNS o crt.sh y la clave comercial a Gumroad. La revisión HTTPS opcional contacta al sitio. Las librerías se cargan desde CDN.</p>
+      <div class="hero-tags"><span>◇ Sin backend</span><span>◇ Sin registro</span><span>◇ Preparado para GitHub Pages</span></div>
+    </section>
+    <nav class="tabs" role="tablist" aria-label="Herramientas de auditoría">
+      <button class="tab active" id="tab-data" role="tab" aria-selected="true" aria-controls="panel-data" tabindex="0">Anonimizador de datos</button>
+      <button class="tab" id="tab-web" role="tab" aria-selected="false" aria-controls="panel-web" tabindex="-1">Seguridad web</button>
+      <button class="tab" id="tab-local" role="tab" aria-selected="false" aria-controls="panel-local" tabindex="-1">Correos y logs</button>
+      <button class="tab" id="tab-metadata" role="tab" aria-selected="false" aria-controls="panel-metadata" tabindex="-1">Metadatos</button>
+      <button class="tab" id="tab-legal" role="tab" aria-selected="false" aria-controls="panel-legal" tabindex="-1">Textos LOPDP</button>
+      <button class="tab" id="tab-ct" role="tab" aria-selected="false" aria-controls="panel-ct" tabindex="-1">Subdominios</button>
+      <button class="tab" id="tab-password" role="tab" aria-selected="false" aria-controls="panel-password" tabindex="-1">Contraseñas</button>
+      <button class="tab" id="tab-framework" role="tab" aria-selected="false" aria-controls="panel-framework" tabindex="-1">Marco Legal Ecuador</button>
+    </nav>
+    <section id="panel-data" class="panel" role="tabpanel" aria-labelledby="tab-data">
+      <div class="section-head"><div><div class="eyebrow">PRIVACIDAD DE DATOS</div><h2>Comparte datos, protege identidades.</h2><p>Apoyo a la protección de datos bajo la LOPDP de Ecuador.</p></div><span class="chip">CSV + XLSX</span></div>
+      <div class="tool-grid">
+        <div class="card">
+          <h3><span class="step">1</span> Carga tu archivo</h3>
+          <label class="dropzone" id="dataDrop" for="dataFile"><span class="upload-icon" aria-hidden="true">↥</span><strong>Arrastra tu archivo aquí</strong><span>o haz clic para seleccionarlo</span><small>CSV o XLSX · Primera fila como encabezados</small><input id="dataFile" class="file-input" type="file" accept=".csv,.xlsx"></label>
+          <div id="sheetControls" hidden><label for="sheetSelect">Hoja a procesar</label><select id="sheetSelect"></select></div>
+          <p id="fileInfo" class="muted">La vista previa muestra el resultado tras aplicar las reglas de detección.</p>
+        </div>
+        <div class="card">
+          <h3><span class="step">2</span> Elige cómo protegerlos</h3>
+          <fieldset class="mode-options"><legend class="sr-only">Método de anonimización</legend><label class="choice"><input type="radio" name="anonMode" value="mask" checked><span><strong>Enmascarar datos</strong><small>Conserva parte del formato: us***@dominio.com</small></span></label><label class="choice"><input id="fakeMode" type="radio" name="anonMode" value="fake" disabled><span><strong>Reemplazar con datos ficticios <span class="pro-tag">PRO</span></strong><small>Identificadores de prueba, nombres y correos sintéticos.</small></span></label></fieldset>
+          <div class="notice">Detección local: cédulas con dígito verificador, RUC, correos, teléfonos y nombres por encabezado. Revisa el resultado: los patrones no detectan todo dato personal y el enmascarado puede permitir reidentificación.</div>
+        </div>
+      </div>
+      <div class="card result-card"><div class="result-head"><div><h3>Vista previa protegida</h3><p id="dataSummary" class="muted" role="status">Carga un archivo para comenzar.</p></div><span class="badge">PRIMERAS 20 FILAS</span></div><div id="dataPreview" class="table-wrap"><div class="empty-state"><span aria-hidden="true">▦</span>Tu vista previa aparecerá aquí.</div></div><div class="export-bar"><p id="dataLimit">Gratis: primeras 20 filas de la hoja seleccionada.</p><div class="button-group"><button id="csvDownload" class="button" disabled>Descargar CSV</button><button id="xlsxDownload" class="button primary" disabled>Descargar XLSX</button></div></div></div>
+    </section>
+    <section id="panel-web" class="panel" role="tabpanel" aria-labelledby="tab-web" hidden>
+      <div class="section-head"><div><div class="eyebrow">POSTURA DE SEGURIDAD</div><h2>Conoce las señales de tu dominio.</h2><p>Revisa protección de correo y prepara tu revisión web.</p></div><span class="chip">DNS OVER HTTPS</span></div>
+      <div class="card"><form id="scanForm"><label for="domainInput">Dominio o URL pública</label><div class="input-row"><input id="domainInput" type="text" placeholder="ejemplo.com" autocomplete="off" spellcheck="false" required maxlength="2048"><button id="scanButton" class="button primary" type="submit">Analizar dominio <span aria-hidden="true">↗</span></button></div></form><p class="muted">Consulta SPF, MX y DMARC en Google DNS. La consulta HTTPS opcional se realiza aparte, en la auditoría Pro.</p></div>
+      <details class="card result-card"><summary>Auditoría HTTPS y cabeceras <span class="pro-tag">PRO</span></summary>
+        <p>La consulta directa envía una petición HEAD a la raíz HTTPS del dominio. Si el sitio no permite leer sus cabeceras, copia las cabeceras de respuesta desde DevTools → Network.</p>
+        <button id="auditHeaders" class="button">Consultar HTTPS y cabeceras</button>
+        <label for="manualHeaders">Cabeceras de respuesta</label><textarea id="manualHeaders" rows="4" spellcheck="false" placeholder="Strict-Transport-Security: max-age=31536000"></textarea>
+        <button id="parseHeaders" class="button">Evaluar cabeceras pegadas</button>
+        <pre id="headerResults" class="report-lines" role="status"></pre>
+      </details>
+      <div id="scanResults" class="card result-card"><div class="empty-state"><span aria-hidden="true">◎</span>Ingresa un dominio para ver su evaluación.</div></div>
+      <div class="export-bar"><p>El puntaje resume SPF, DMARC y el esquema indicado. Revisa por separado las cabeceras y el aviso de privacidad.</p><button id="pdfDownload" class="button" disabled>Descargar Informe Ejecutivo PDF <span class="pro-tag">PRO</span></button></div>
+    </section>
+    <section id="panel-local" class="panel" role="tabpanel" aria-labelledby="tab-local" hidden>
+      <div class="section-head"><div><div class="eyebrow">TRIAJE DE INCIDENTES</div><h2>Encuentra señales entre las líneas.</h2><p>Analiza cabeceras, enlaces y errores sin enviar su contenido.</p></div><span class="chip">EML / TXT / LOG</span></div>
+      <div class="card"><div class="input-row local-controls"><div><label for="analysisType">Tipo de análisis</label><select id="analysisType"><option value="auto">Detectar automáticamente</option><option value="email">Correo / cabeceras</option><option value="log">Archivo de log</option></select></div><label class="button file-button" for="localFile">Abrir archivo<input id="localFile" type="file" accept=".eml,.txt,.log" class="file-input"></label></div><label for="localText">Contenido a analizar</label><textarea id="localText" rows="12" spellcheck="false" placeholder="Pega aquí cabeceras de correo, un mensaje .eml o registros de acceso…"></textarea><div class="export-bar"><p id="localLimit">Gratis: primeras 100 líneas. Pro: análisis sin límite comercial.</p><div class="button-group"><button id="clearLocal" class="button">Limpiar</button><button id="analyzeLocal" class="button primary">Analizar contenido</button></div></div><p id="localFileInfo" class="muted"></p></div>
+      <div id="localResults" class="card result-card"><div class="empty-state"><span aria-hidden="true">≡</span>El reporte de incidentes aparecerá aquí.</div></div><div class="export-bar"><p>Las señales son heurísticas. Las cabeceras pegadas pueden estar falsificadas; no se valida criptográficamente DKIM.</p><button id="incidentDownload" class="button" disabled>Exportar reporte de incidentes PDF <span class="pro-tag">PRO</span></button></div>
+    </section>
+    <section id="panel-metadata" class="panel" role="tabpanel" aria-labelledby="tab-metadata" hidden>
+      <div class="section-head"><div><h2>Auditor de metadatos</h2><p>Inspecciona y limpia archivos JPG, PNG y PDF en tu navegador.</p></div></div>
+      <div class="card">
+        <label for="metadataFile">Imagen o documento</label>
+        <input type="file" id="metadataFile" accept=".jpg,.jpeg,.png,.pdf">
+        <pre id="metadataOutput" class="report-lines" role="status"></pre>
+        <button id="metadataClean" class="button primary" disabled>Descargar copia limpia <span class="pro-tag">PRO</span></button>
+        <p>Las imágenes se recodifican y pueden cambiar de tamaño en bytes o perder animación. En PDF se eliminan las propiedades de documento, los bloques de metadatos detectables y los adjuntos declarados. Revisa el contenido visible y otros datos incrustados antes de compartir. La edición invalida firmas digitales.</p>
+      </div>
+    </section>
+    <section id="panel-legal" class="panel" role="tabpanel" aria-labelledby="tab-legal" hidden>
+      <div class="section-head"><div><h2>Generador de textos LOPDP</h2><p>Completa el formulario con información del tratamiento. Revisa los borradores y completa los campos pendientes antes de publicar o firmar.</p></div></div>
+      <form id="legalForm" class="card">
+        <div class="tool-grid">
+          <div><label for="legalSector">Tipo de negocio</label><select id="legalSector" name="sector"><option>Comercio electrónico</option><option>Servicios profesionales</option><option>Centro de salud</option><option>Otro negocio</option></select></div>
+          <div><label for="legalResponsible">Nombre del responsable</label><input id="legalResponsible" name="responsible" maxlength="200" required></div>
+          <div><label for="legalContact">Domicilio, teléfono y correo del responsable</label><input id="legalContact" name="contact" maxlength="350" required></div>
+          <div><label for="legalCategories">Datos recolectados</label><input id="legalCategories" name="categories" placeholder="Datos de contacto y facturación" maxlength="350" required></div>
+          <div><label for="legalPurposes">Finalidades</label><input id="legalPurposes" name="purposes" placeholder="Gestionar pedidos y facturación" maxlength="350" required></div>
+          <div><label for="legalBasis">Base de legitimación por finalidad</label><input id="legalBasis" name="basis" placeholder="Ejecución contractual para gestionar pedidos" maxlength="350" required></div>
+          <div><label for="legalRetention">Plazos de conservación</label><input id="legalRetention" name="retention" maxlength="250" required></div>
+          <div><label for="legalRecipients">Destinatarios o transferencias</label><input id="legalRecipients" name="recipients" maxlength="350" required></div>
+        </div>
+        <button class="button primary spaced" type="submit">Generar borrador</button>
+      </form>
+      <div class="card result-card">
+        <pre class="report-lines" id="legalOutput" role="status"></pre>
+        <div class="button-group"><button id="legalText" class="button" disabled>Paquete TXT <span class="pro-tag">PRO</span></button><button id="legalPdf" class="button" disabled>Paquete PDF <span class="pro-tag">PRO</span></button></div>
+      </div>
+    </section>
+    <section id="panel-ct" class="panel" role="tabpanel" aria-labelledby="tab-ct" hidden>
+      <div class="section-head"><div><h2>Subdominios en certificados públicos</h2><p>Consulta crt.sh. Los nombres observados en certificados pueden pertenecer a sitios inactivos.</p></div></div>
+      <div class="card">
+        <form id="ctForm"><label for="ctDomain">Dominio público</label><div class="input-row"><input id="ctDomain" placeholder="ejemplo.com" maxlength="253" required><button class="button primary" type="submit">Consultar certificados</button></div></form>
+        <p><a id="ctLink" target="_blank" rel="noopener noreferrer" hidden>Abrir consulta JSON en crt.sh</a></p>
+        <details><summary>Importar una respuesta JSON</summary><label for="ctJson">Pega el JSON de crt.sh</label><textarea id="ctJson" rows="4" spellcheck="false"></textarea><button id="ctImport" class="button">Importar JSON</button></details>
+        <pre id="ctOutput" class="report-lines scroll-report" role="status"></pre>
+        <div class="button-group"><button id="ctCsv" class="button" disabled>Inventario CSV <span class="pro-tag">PRO</span></button><button id="ctPdf" class="button" disabled>Inventario PDF <span class="pro-tag">PRO</span></button></div>
+      </div>
+    </section>
+    <section id="panel-password" class="panel" role="tabpanel" aria-labelledby="tab-password" hidden>
+      <div class="section-head"><div><h2>Contraseñas y frases de paso</h2><p>Genera claves aleatorias en español o evalúa patrones básicos de una contraseña de ejemplo.</p></div></div>
+      <div class="tool-grid">
+        <div class="card">
+          <form id="passwordForm">
+            <label for="passwordMode">Formato</label><select id="passwordMode"><option value="password">Contraseña</option><option value="phrase">Frase de paso en español</option></select>
+            <label for="passwordLength" id="passwordLengthLabel">Cantidad de caracteres</label><input id="passwordLength" type="number" min="12" max="128" value="20" required>
+            <button class="button primary spaced" type="submit">Generar</button>
+          </form>
+          <label for="passwordOutput">Clave generada</label><input id="passwordOutput" readonly autocomplete="off" spellcheck="false">
+          <p id="passwordEstimate" role="status"></p>
+        </div>
+        <div class="card">
+          <label for="passwordCandidate">Contraseña de ejemplo</label><input id="passwordCandidate" class="control" type="password" autocomplete="off" maxlength="1024">
+          <button id="passwordEvaluate" class="button spaced">Evaluar patrones</button><p id="passwordReview" role="status"></p>
+          <label for="bulkCount">Cantidad de claves temporales (máximo 50)</label><input id="bulkCount" type="number" min="1" max="50" value="10" required>
+          <div class="button-group spaced"><button id="passwordBulk" class="button">Generar lote <span class="pro-tag">PRO</span></button><button id="bulkCsv" class="button" disabled>Descargar CSV</button></div>
+          <p id="bulkStatus" role="status"></p><p>El CSV contiene las claves en texto claro. Importa el archivo en un gestor autorizado y exige su cambio al primer uso.</p>
+        </div>
+      </div>
+    </section>
+    <section id="panel-framework" class="panel" role="tabpanel" aria-labelledby="tab-framework" hidden>
+      <div class="section-head"><div><h2>Marco Legal Ecuador</h2><p>Fuentes oficiales para revisar obligaciones, documentar controles y gestionar incidentes.</p></div></div>
+      <div class="card">
+        <h3>Protección de datos personales</h3>
+        <p>La anonimización y la revisión de metadatos ayudan a reducir la exposición de datos. Usa los borradores para documentar el derecho de información del artículo 12. Consulta la ley y el régimen administrativo de infracciones y sanciones.</p>
+        <p><a href="https://www.spdp.gob.ec/docs/normativa/lopdp/lopdp/">Texto de la LOPDP</a> · <a href="https://www.spdp.gob.ec/">SPDP</a> · <a href="https://www.asambleanacional.gob.ec/">Asamblea Nacional</a></p>
+        <h3>Delitos informáticos</h3>
+        <p>Los informes locales sirven para registrar señales y orientar la revisión de incidentes. El COIP trata la apropiación electrónica en el art. 190, la revelación ilegal de bases en el 229, la interceptación en el 230 y la integridad de sistemas en el 232. Consulta también los arts. 212 sobre suplantación y 234 sobre acceso no consentido.</p>
+        <p><a href="https://www.asambleanacional.gob.ec/sites/default/files/coip.pdf">Texto del COIP</a> · <a href="https://www.funcionjudicial.gob.ec/">Función Judicial</a> · <a href="https://www.fiscalia.gob.ec/">Fiscalía General del Estado</a></p>
+        <h3>Seguridad de la información y gestión de incidentes</h3>
+        <p>Las verificaciones DNS, HTTPS y de correo ayudan a documentar hallazgos y priorizar controles. Consulta las guías y canales oficiales para tu organización.</p>
+        <p><a href="https://www.telecomunicaciones.gob.ec/">MINTEL</a> · <a href="https://www.ecucert.gob.ec/">EcuCERT</a></p>
+      </div>
+    </section>
+    <div id="notification" class="notification" role="status" aria-live="polite" hidden></div>
+  </main>
+  <footer class="wrap footer">
+    <div><strong>Marco Legal Ecuador</strong><p>Scannion ayuda a reducir la exposición de datos, documentar controles y revisar señales de incidentes.</p><button id="frameworkLink" class="button">Ver marco legal</button></div>
+    <p class="official-links"><a href="https://www.spdp.gob.ec/">SPDP</a><a href="https://www.asambleanacional.gob.ec/">Asamblea Nacional</a><a href="https://www.funcionjudicial.gob.ec/">Función Judicial</a><a href="https://www.fiscalia.gob.ec/">Fiscalía</a><a href="https://www.telecomunicaciones.gob.ec/">MINTEL</a><a href="https://www.ecucert.gob.ec/">EcuCERT</a></p>
+  </footer>
+  <dialog id="licenseDialog" aria-labelledby="licenseTitle"><form id="licenseForm"><div class="dialog-head"><span class="eyebrow">SCANNION PRO</span><button id="licenseClose" type="button" class="icon-button" aria-label="Cerrar modal">×</button></div><h2 id="licenseTitle">Amplía tu espacio de trabajo.</h2><p>Archivos completos, análisis sin límite comercial e informes exportables.</p><label for="licenseKey">Clave de licencia</label><input id="licenseKey" placeholder="Clave de Gumroad o de prueba" autocomplete="off" required><p class="muted">Gumroad recibe la clave comercial para verificarla. Para probar Pro localmente, usa SCAN-PRO-2026.</p><p id="licenseMessage" role="status"></p><button class="button primary full" type="submit">Activar Licencia Pro</button><button id="licenseRemove" type="button" class="button full" hidden>Desactivar en este navegador</button></form></dialog>
+</body>
+</html>
