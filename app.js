@@ -3,7 +3,7 @@
 const $ = (id) => document.getElementById(id);
 // Completa ambos valores con los datos públicos del producto antes de vender licencias.
 const GUMROAD_PRODUCT_ID = 'n2v8djewwqZxcMlaK-GR7w==';
-const GUMROAD_PRODUCT_URL = 'https://gumroad.com';
+const GUMROAD_PRODUCT_URL = 'https://ionec.gumroad.com/l/pro';
 const LICENSE_STORAGE = 'scannion.pro.activation.v2';
 const state = {
     pro: false,

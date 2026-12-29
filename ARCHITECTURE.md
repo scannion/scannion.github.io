@@ -37,7 +37,7 @@ Los scripts CDN se ejecutan en el origen de la página. Revisa estas dependencia
 
 ## Activación comercial
 
-El botón abre actualmente la portada de Gumroad. Para dirigir compras a un producto concreto, configura su enlace en `GUMROAD_PRODUCT_URL` y verifica que `GUMROAD_PRODUCT_ID` corresponda al mismo producto en `app.js`. En Gumroad, habilita las claves de licencia y mantén el texto del botón alineado con el precio del producto. La verificación usa POST con `product_id`, `license_key` e `increment_uses_count=false`. El navegador guarda la fuente de activación, el producto y, si viene informado, el vencimiento. Una activación guardada no se revalida en segundo plano porque la clave no se guarda. [Documentación de Gumroad](https://gumroad.com/help/article/76-license-keys)
+El botón abre la [ficha de Scannion Pro](https://ionec.gumroad.com/l/pro). Para dirigir compras a un producto concreto, configura su enlace en `GUMROAD_PRODUCT_URL` y verifica que `GUMROAD_PRODUCT_ID` corresponda al mismo producto en `app.js`. En Gumroad, habilita las claves de licencia y mantén el texto del botón alineado con el precio del producto. La verificación usa POST con `product_id`, `license_key` e `increment_uses_count=false`. El navegador guarda la fuente de activación, el producto y, si viene informado, el vencimiento. Una activación guardada no se revalida en segundo plano porque la clave no se guarda. [Documentación de Gumroad](https://gumroad.com/help/article/76-license-keys)
 
 `SCAN-PRO-2026` activa la demostración solicitada y está disponible en el código estático. Los controles Free/Pro se ejecutan en el navegador y pueden modificarse en él. Para vender acceso exclusivo, la demo y el control comercial deben revisarse antes del lanzamiento.
 
