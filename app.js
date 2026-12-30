@@ -103,6 +103,7 @@ for (const [plan, suffix] of [['pro30', '30'], ['pro6', '6']]) {
     $('licensePlanChoice').hidden = false;
 }
 if (!$('licensePlanChoice').hidden) {
+    if (!$('licensePlan30').disabled) $('licensePlan').value = 'pro30';
     $('buyLicense').href = '#proPlans';
     $('buyLicense').removeAttribute('target');
     $('buyLicense').textContent = 'Ver planes Pro (desde $9)';

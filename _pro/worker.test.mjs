@@ -171,3 +171,48 @@ test('Plazos y navegador: vinculación exclusiva, traslado voluntario y límite 
     delete env.GUMROAD_PRODUCT_6_ID;
   }
 });
+
+test('Producto reutilizado: las condiciones se determinan por la fecha de compra verificada', async t => {
+  let now = Date.parse('2026-12-30T10:00:00Z');
+  t.mock.method(Date, 'now', () => now);
+  const sales = {
+    'before-launch': '2026-12-30T04:59:59Z',
+    'at-launch': '2026-12-30T05:00:00Z',
+    'no-date': null
+  };
+  t.mock.method(globalThis, 'fetch', async (_url, { body }) => {
+    const key = body.get('license_key');
+    assert.equal(body.get('product_id'), env.GUMROAD_PRODUCT_ID);
+    return Response.json({
+      success: true,
+      purchase: { sale_id: 'reused-' + key, product_id: env.GUMROAD_PRODUCT_ID, sale_timestamp: sales[key] }
+    });
+  });
+  env.GUMROAD_PRODUCT_30_ID = env.GUMROAD_PRODUCT_ID;
+  env.GUMROAD_PRO30_START_AT = '2026-12-30T00:00:00-05:00';
+  try {
+    const legacy = await (await activate('before-launch', 'legacy')).json();
+    assert.equal(legacy.licenseExpiresAt, null);
+    assert.equal(legacy.browserBound, false);
+    const oldFromNewOption = await (await activate('before-launch', 'pro30')).json();
+    assert.equal(oldFromNewOption.licenseExpiresAt, null);
+    const device = '3'.repeat(64);
+    assert.equal((await activate('at-launch', 'legacy')).status, 400);
+    const pro = await (await activate('at-launch', 'pro30', device)).json();
+    assert.equal(pro.licenseExpiresAt, Date.parse('2027-01-29T05:00:00Z'));
+    assert.equal(pro.browserBound, true);
+    const sameTerms = await (await activate('at-launch', 'legacy', device)).json();
+    assert.equal(sameTerms.licenseExpiresAt, pro.licenseExpiresAt);
+    assert.equal((await activate('at-launch', 'legacy', '4'.repeat(64))).status, 409);
+    assert.equal((await issue(pro.token)).status, 401);
+    assert.equal((await activate('no-date', 'legacy')).status, 503);
+    now = Date.parse('2027-01-29T05:00:00Z');
+    assert.equal((await activate('at-launch', 'legacy', device)).status, 403);
+    assert.equal((await activate('at-launch', 'pro30', device)).status, 403);
+    delete env.GUMROAD_PRO30_START_AT;
+    assert.equal((await activate('before-launch', 'legacy')).status, 503);
+  } finally {
+    delete env.GUMROAD_PRODUCT_30_ID;
+    delete env.GUMROAD_PRO30_START_AT;
+  }
+});

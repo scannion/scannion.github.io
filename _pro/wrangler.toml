@@ -8,9 +8,10 @@ preview_urls = false
 ALLOWED_ORIGIN = "https://scannion.github.io"
 # Confirma que el ID corresponde al producto Pro antes de desplegar.
 GUMROAD_PRODUCT_ID = "n2v8djewwqZxcMlaK-GR7w=="
-# Productos distintos para los plazos nuevos. Vacío significa que no se vende aún.
-GUMROAD_PRODUCT_30_ID = ""
-GUMROAD_PRODUCT_6_ID = ""
+# El producto de 30 días reutiliza el ID anterior. El corte conserva las compras previas.
+GUMROAD_PRODUCT_30_ID = "n2v8djewwqZxcMlaK-GR7w=="
+GUMROAD_PRO30_START_AT = "2026-12-30T00:00:00-05:00"
+GUMROAD_PRODUCT_6_ID = "8iNAOijQTptJa8qX0mLUEQ=="
 
 [[d1_databases]]
 binding = "DB"
