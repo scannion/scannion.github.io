@@ -1,6 +1,6 @@
 # Scannion
 
-Suite estática para GitHub Pages. La raíz de publicación contiene los cinco archivos de aplicación que figuran en este documento. Los documentos y entradas se procesan en memoria y las exportaciones se crean como archivos locales. Para probar la misma configuración de seguridad que en producción, sirve la raíz por HTTP local o HTTPS.
+Suite estática para GitHub Pages. La raíz de publicación contiene los archivos de aplicación que figuran en este documento. Los documentos y entradas se procesan en memoria y las exportaciones se crean como archivos locales. Para probar la misma configuración de seguridad que en producción, sirve la raíz por HTTP local o HTTPS.
 
 ## Archivos y dependencias
 
@@ -10,18 +10,19 @@ Suite estática para GitHub Pages. La raíz de publicación contiene los cinco a
 | `styles.css` | Interfaz oscura, adaptable y con estados visibles de teclado. |
 | `app.js` | Activación, navegación, descarga y generación de PDF compartida. |
 | `modules-core.js` | Anonimizador, DNS y auditoría de cabeceras, análisis de correos y registros. |
-| `modules-extended.js` | Metadatos, plantillas legales, inventario de certificados y contraseñas. |
+| `modules-extended.js` | Metadatos, plantillas legales, inventario de certificados, contraseñas y auditor de suplantación. |
+| `analitica.html`, `analytics.js` | Página informativa de analítica opcional, separada de las herramientas. |
 
 Las dependencias se cargan con `defer` antes de los módulos. El controlador emite `scannion:plan` al inicializar o cambiar de plan. Las funciones de exportación comprueban el estado vigente.
 
 | Dependencia CDN | Uso |
 | --- | --- |
-| [SheetJS](https://cdn.sheetjs.com/xlsx-latest/package/dist/xlsx.full.min.js) | Lectura y escritura de CSV/XLSX. |
-| [jsPDF 2.5.1](https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js) | Informes y paquetes PDF de texto, con fuente Helvetica estándar. |
-| [EXIF-js](https://cdn.jsdelivr.net/npm/exif-js) | Etiquetas EXIF JPEG y EXIF embebido en PNG. |
-| [PDF-lib](https://unpkg.com/pdf-lib/dist/pdf-lib.min.js) | Propiedades de PDF y eliminación de bloques de metadatos. Canvas recodifica las imágenes. |
+| [SheetJS](https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js) | Lectura y escritura de CSV/XLSX. |
+| [jsPDF 4.2.1](https://cdn.jsdelivr.net/npm/jspdf@4.2.1/dist/jspdf.umd.min.js) | Informes y paquetes PDF de texto, con fuente Helvetica estándar. |
+| [EXIF-js](https://cdn.jsdelivr.net/npm/exif-js@2.3.0/exif.min.js) | Etiquetas EXIF JPEG y EXIF embebido en PNG. |
+| [PDF-lib](https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js) | Propiedades de PDF y eliminación de bloques de metadatos. Canvas recodifica las imágenes. |
 
-Los scripts CDN se ejecutan en el origen de la página. Revisa estas dependencias antes de actualizarlas o introducir otras. Los únicos destinos previstos de consultas son los CDN al cargar, el Worker y Gumroad al verificar una clave comercial, el Worker al emitir o consultar una constancia, Google DNS y crt.sh al buscar un dominio y el dominio solicitado si se ejecuta la auditoría HTTPS. Microsoft Clarity recibe analítica de uso solo si el visitante la activa desde el pie de página. La preferencia se guarda localmente, se enmascaran las herramientas y el modal de licencia, y el consentimiento de publicidad se mantiene denegado. No hay intermediario CORS.
+Los scripts CDN se ejecutan en el origen de la página. Sus versiones se fijan en `index.html`; cada recurso usa integridad SHA-384 y CORS anónimo. Registra la versión, la URL y el hash al actualizar. Antes de publicar, comprueba las importaciones y exportaciones en el navegador. Los únicos destinos previstos de consultas son los CDN al cargar, el Worker y Gumroad al verificar una clave comercial, el Worker al emitir o consultar una constancia, Google DNS y crt.sh al buscar un dominio y el dominio solicitado si se ejecuta la auditoría HTTPS. Microsoft Clarity solo se carga con consentimiento en la página informativa `analitica.html`. La página de trabajo tiene otra política CSP que no autoriza sus scripts. La analítica concede almacenamiento para estadísticas y deniega el publicitario. No hay intermediario CORS. La directiva `connect-src https:` conserva la comprobación HTTPS opcional de dominios ingresados por el usuario. GitHub Pages entrega la CSP en HTML; una política como `frame-ancestors` requiere una cabecera de respuesta. El botón de compra solo admite enlaces de la tienda configurada. La tarjeta se ingresa en Gumroad.
 
 ## Planes
 
@@ -34,6 +35,7 @@ Los scripts CDN se ejecutan en el origen de la página. Revisa estas dependencia
 | Textos legales | Vista previa del borrador de aviso. | Aviso, consentimiento y confidencialidad en PDF y TXT. |
 | Certificados | Hasta 10 nombres únicos observados. | Inventario completo de nombres observados con certificados vigentes, en CSV/PDF. |
 | Contraseñas | Evaluación básica y generación de claves y frases. | Hasta 50 claves temporales por lote y exportación local CSV. |
+| Suplantación | Autoevaluación local y hallazgos en pantalla. | Plan de acción en PDF con responsables sugeridos y evidencia a reunir. |
 
 ## Activación comercial
 

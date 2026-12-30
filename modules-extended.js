@@ -464,6 +464,53 @@ function clearBulk() {
 $('bulkCount').addEventListener('input', clearBulk);
 $('passwordMode').addEventListener('change', clearBulk);
 $('passwordLength').addEventListener('input', clearBulk);
+// Self-assessment of operational controls. No identities or external lookups are required.
+const identityControls = [
+  ['identityFactor', 'Verificación basada en datos estáticos', 'Alta', 'Seguridad / Operaciones', 'Usa un factor adicional adecuado al riesgo. Una cédula, la fecha de nacimiento o datos familiares por sí solos no acreditan identidad.'],
+  ['identityChannel', 'Sin confirmación por un canal independiente', 'Alta', 'Atención al cliente / Operaciones', 'Confirma solicitudes sensibles por un canal de contacto verificado con anterioridad. Evita usar únicamente el canal indicado en la propia solicitud.'],
+  ['identityRecovery', 'Recuperación de cuentas sin comprobación adicional', 'Alta', 'Seguridad / Atención al cliente', 'Exige una comprobación adicional en los cambios del canal de recuperación y avisa al contacto previamente registrado.'],
+  ['identityApproval', 'Sin doble aprobación de cambios o pagos de alto riesgo', 'Alta', 'Finanzas / Operaciones', 'Separa la solicitud y la aprobación. Confirma por un canal independiente los cambios de cuenta bancaria antes de ejecutar un pago.'],
+  ['identityMinimal', 'Recolección o conservación de datos por revisar', 'Media', 'Privacidad / Responsable del proceso', 'Identifica qué datos son necesarios y define un plazo de conservación y un procedimiento de eliminación.'],
+  ['identityIncident', 'Sin un procedimiento documentado para atender suplantaciones', 'Media', 'Seguridad / Responsable del proceso', 'Define quién recibe alertas, qué evidencia se conserva y cuándo se escala un caso. Ensaya el procedimiento con un caso ficticio.'],
+];
+let identityReport;
+$('identityForm').addEventListener('input', () => {
+  identityReport = undefined;
+  $('identityPdf').disabled = true;
+  $('identityStatus').textContent = 'Las respuestas cambiaron. Vuelve a evaluar los controles.';
+  $('identityFindings').replaceChildren();
+});
+$('identityForm').addEventListener('submit', event => {
+  event.preventDefault();
+  const answers = new FormData(event.currentTarget);
+  const findings = identityControls.flatMap(([key, title, priority, owner, action]) => {
+    const answer = answers.get(key);
+    return answer === 'yes' ? [] : [{ title, priority, owner, action, uncertain: answer !== 'no' }];
+  });
+  const absent = findings.filter(item => !item.uncertain).length;
+  const summary = `${answers.get('area')}. Controles ausentes: ${absent}. Por verificar: ${findings.length - absent}.`;
+  identityReport = { summary, findings };
+  $('identityStatus').textContent = summary;
+  $('identityFindings').replaceChildren(...findings.map(item => {
+    const block = element('div', undefined, 'finding');
+    const status = item.uncertain ? 'Por verificar' : `Prioridad ${item.priority.toLowerCase()}`;
+    block.append(element('strong', `${status} · ${item.title}`),
+      element('p', item.uncertain ? `Verifica si el control existe. Si falta: ${item.action}` : item.action));
+    return block;
+  }));
+  $('identityPdf').disabled = false;
+});
+$('identityPdf').addEventListener('click', () => {
+  if (!identityReport || !requirePro()) return;
+  const sections = [{ text: `${identityReport.summary} Autoevaluación orientativa. Los hallazgos se basan en las respuestas del usuario.` }];
+  for (const item of identityReport.findings) {
+    const priority = item.uncertain ? 'Por verificar' : `Prioridad ${item.priority.toLowerCase()}`;
+    const action = item.uncertain ? `Comprueba si el control existe. Si falta: ${item.action}` : item.action;
+    sections.push({ title: `${priority} - ${item.title}`, text: `${action}\nResponsable sugerido: ${item.owner}.\nEvidencia: documenta la verificación o el cambio aplicado.` });
+  }
+  savePdf('Scannion_plan_antisuplantacion.pdf', 'Plan de acción contra suplantación', sections);
+});
+
 document.addEventListener('scannion:plan', () => {
   renderLegal();
   renderCt();

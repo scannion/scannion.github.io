@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://www.clarity.ms https://scripts.clarity.ms; script-src-attr 'none'; style-src 'self'; connect-src https://*.clarity.ms; img-src data: https://*.clarity.ms; base-uri 'none'; form-action 'none'">
+  <title>Analítica opcional · Scannion</title>
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="analytics.js"></script>
+</head>
+<body>
+  <header class="header wrap">
+    <a class="brand" href="./"><span class="brand-mark" aria-hidden="true">S</span><span>Scannion<span class="brand-dot">.</span></span></a>
+  </header>
+  <main class="wrap">
+    <section class="card result-card" aria-labelledby="analytics-title">
+      <h1 id="analytics-title">Analítica opcional</h1>
+      <p>Si la activas, Microsoft Clarity registra visitas e interacciones en esta página informativa. Las herramientas y el modal de licencia se abren en una página donde Clarity no se carga.</p>
+      <p>La analítica está desactivada por defecto. Puedes desactivarla aquí después de activarla. <a href="https://privacy.microsoft.com/es-es/privacystatement" rel="noopener noreferrer">Privacidad de Microsoft</a></p>
+      <button id="analyticsToggle" type="button" class="button" disabled>Activar analítica</button>
+      <p id="analyticsStatus" role="status">Analítica desactivada.</p>
+      <a class="button" href="./">Volver a las herramientas</a>
+    </section>
+  </main>
+</body>
+</html>

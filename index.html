@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="dark">
   <meta name="referrer" content="no-referrer">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdn.sheetjs.com https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://unpkg.com https://www.clarity.ms https://scripts.clarity.ms; style-src 'self'; connect-src https:; img-src 'self' data: https://*.clarity.ms; font-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js https://cdn.jsdelivr.net/npm/jspdf@4.2.1/dist/jspdf.umd.min.js https://cdn.jsdelivr.net/npm/exif-js@2.3.0/exif.min.js https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js; script-src-attr 'none'; style-src 'self'; connect-src https:; img-src 'self' data:; font-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
   <meta name="scannion-pro-api" content="https://scannion-pro.scannion.workers.dev">
   <meta name="scannion-pro-purchase" content="https://ionec.gumroad.com/l/pro">
   <meta name="scannion-pro-purchase-pro30" content="">
@@ -21,14 +21,14 @@
   <title>Scannion · Auditoría y privacidad local</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 40 40%27%3E%3Crect width=%2740%27 height=%2740%27 rx=%2710%27 fill=%27%2353e5bb%27/%3E%3Ctext x=%2720%27 y=%2729%27 text-anchor=%27middle%27 font-family=%27sans-serif%27 font-weight=%27700%27 font-size=%2728%27 fill=%27%23090e17%27%3ES%3C/text%3E%3C/svg%3E">
   <link rel="stylesheet" href="styles.css">
-  <script defer src="https://cdn.sheetjs.com/xlsx-latest/package/dist/xlsx.full.min.js" referrerpolicy="no-referrer"></script>
-  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" referrerpolicy="no-referrer"></script>
+  <script defer src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js" integrity="sha384-EnyY0/GSHQGSxSgMwaIPzSESbqoOLSexfnSMN2AP+39Ckmn92stwABZynq1JyzdT" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/jspdf@4.2.1/dist/jspdf.umd.min.js" integrity="sha384-qovJwSBbRDPP5cEjCp8S0UP66wrvnjaa60XMOGzTNanrThcrGfXfnZkvgY8N1KT3" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
   <!-- Dependencias de lectura y exportación. Los módulos se cargan después del controlador. -->
-  <script defer src="https://cdn.jsdelivr.net/npm/exif-js" referrerpolicy="no-referrer"></script>
-  <script defer src="https://unpkg.com/pdf-lib/dist/pdf-lib.min.js" referrerpolicy="no-referrer"></script>
-  <script defer src="app.js?v=pro-plans"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/exif-js@2.3.0/exif.min.js" integrity="sha384-yqKeVZUr8fkF/I96V/5ux1kEisGhis8cBjJzYx7whhOT8MmCs4CsSyDEFEswxUE2" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js" integrity="sha384-weMABwrltA6jWR8DDe9Jp5blk+tZQh7ugpCsF3JwSA53WZM9/14PjS5LAJNHNjAI" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+  <script defer src="app.js?v=security-20261230"></script>
   <script defer src="modules-core.js?v=pro-online"></script>
-  <script defer src="modules-extended.js"></script>
+  <script defer src="modules-extended.js?v=security-20261230"></script>
   <script type="application/ld+json">
     {
       "@context": "https://schema.org",
@@ -103,12 +103,12 @@
     <a class="brand" href="./" aria-label="Scannion, inicio"><span class="brand-mark" aria-hidden="true">S</span><span>Scannion<span class="brand-dot">.</span></span></a>
     <div class="header-actions"><span id="planBadge" class="badge">PLAN GRATUITO</span><a id="buyLicense" class="button" hidden target="_blank" rel="noopener noreferrer">Obtener Licencia Pro (desde $9)</a><button id="licenseOpen" class="button primary">Activar Licencia Pro</button></div>
   </header>
-  <main class="wrap" id="workspace" data-clarity-mask="true">
+  <main class="wrap" id="workspace">
     <section class="hero">
       <div class="eyebrow"><span class="status-dot"></span> LOCAL FIRST / PRIVACIDAD POR DISEÑO</div>
       <h1>Tu información.<br><span>Bajo tu control.</span></h1>
       <p class="subtitle">Suite de auditoría y privacidad local. Tus archivos se procesan en el navegador.</p>
-      <p class="muted privacy">Los archivos y textos se procesan en memoria, sin subirse ni guardarse. La sesión Pro se conserva en memoria. Si eliges la analítica opcional, tu preferencia se guarda. Las consultas externas envían el dominio a Google DNS o crt.sh. El servicio Pro verifica tu clave con Gumroad y, cuando solicitas una constancia, recibe solo la huella del informe. La revisión HTTPS opcional contacta al sitio. Las librerías se cargan desde CDN.</p>
+      <p class="muted privacy">Los archivos y textos se procesan en memoria, sin subirse ni guardarse. La sesión Pro se conserva en memoria. La analítica opcional solo se ofrece en una página informativa separada. Las consultas externas envían el dominio a Google DNS o crt.sh. El servicio Pro verifica tu clave con Gumroad y, cuando solicitas una constancia, recibe solo la huella del informe. La revisión HTTPS opcional contacta al sitio. Las librerías se cargan desde CDN.</p>
       <button id="openReceipts" class="button spaced" type="button">Verificar un informe</button>
     </section>
     <nav class="tabs" role="tablist" aria-label="Herramientas de auditoría">
@@ -119,6 +119,7 @@
       <button class="tab" id="tab-legal" role="tab" aria-selected="false" aria-controls="panel-legal" tabindex="-1">Textos LOPDP</button>
       <button class="tab" id="tab-ct" role="tab" aria-selected="false" aria-controls="panel-ct" tabindex="-1">Subdominios</button>
       <button class="tab" id="tab-password" role="tab" aria-selected="false" aria-controls="panel-password" tabindex="-1">Contraseñas</button>
+      <button class="tab" id="tab-identity" role="tab" aria-selected="false" aria-controls="panel-identity" tabindex="-1">Riesgo de suplantación</button>
       <button class="tab" id="tab-framework" role="tab" aria-selected="false" aria-controls="panel-framework" tabindex="-1">Marco Legal Ecuador</button>
     </nav>
     <section id="panel-data" class="panel" role="tabpanel" aria-labelledby="tab-data">
@@ -231,6 +232,67 @@
         </div>
       </div>
     </section>
+    <section id="panel-identity" class="panel" role="tabpanel" aria-labelledby="tab-identity" hidden>
+      <div class="section-head"><div><div class="eyebrow">PREVENCIÓN EN ECUADOR</div><h2>Auditor de riesgo de suplantación</h2><p>Evalúa cómo confirmas la identidad en un proceso de tu organización. Responde sobre el proceso, sin incluir datos de personas.</p></div></div>
+      <form id="identityForm" class="card">
+        <label for="identityArea">Proceso evaluado</label>
+        <select id="identityArea" name="area" required>
+          <option value="">Selecciona un proceso</option><option>Crédito y apertura de cuentas</option><option>Recursos humanos y nómina</option><option>Atención al cliente y recuperación de cuentas</option><option>Proveedores y pagos</option><option>Otro proceso</option>
+        </select>
+        <div class="tool-grid">
+          <div>
+            <label for="identityFactor">¿Confirman la identidad con un factor adicional a la cédula y otros datos estáticos?</label>
+            <select id="identityFactor" name="identityFactor" required>
+              <option value="">Selecciona una respuesta</option>
+              <option value="yes">Sí</option><option value="no">No</option><option value="unknown">Por verificar</option>
+            </select>
+          </div>
+          <div>
+            <label for="identityChannel">¿Verifican solicitudes sensibles por un canal previamente registrado e independiente?</label>
+            <select id="identityChannel" name="identityChannel" required>
+              <option value="">Selecciona una respuesta</option>
+              <option value="yes">Sí</option><option value="no">No</option><option value="unknown">Por verificar</option>
+            </select>
+          </div>
+          <div>
+            <label for="identityRecovery">¿La recuperación de cuentas exige una comprobación adicional antes de cambiar el teléfono o el correo?</label>
+            <select id="identityRecovery" name="identityRecovery" required>
+              <option value="">Selecciona una respuesta</option>
+              <option value="yes">Sí</option><option value="no">No</option><option value="unknown">Por verificar</option>
+            </select>
+          </div>
+          <div>
+            <label for="identityApproval">¿Dos personas distintas aprueban cambios de cuenta bancaria o pagos de alto riesgo?</label>
+            <select id="identityApproval" name="identityApproval" required>
+              <option value="">Selecciona una respuesta</option>
+              <option value="yes">Sí</option><option value="no">No</option><option value="unknown">Por verificar</option>
+            </select>
+          </div>
+          <div>
+            <label for="identityMinimal">¿Recogen y conservan solo los datos necesarios para verificar la identidad?</label>
+            <select id="identityMinimal" name="identityMinimal" required>
+              <option value="">Selecciona una respuesta</option>
+              <option value="yes">Sí</option><option value="no">No</option><option value="unknown">Por verificar</option>
+            </select>
+          </div>
+          <div>
+            <label for="identityIncident">¿Tienen un procedimiento para escalar, registrar y atender sospechas de suplantación?</label>
+            <select id="identityIncident" name="identityIncident" required>
+              <option value="">Selecciona una respuesta</option>
+              <option value="yes">Sí</option><option value="no">No</option><option value="unknown">Por verificar</option>
+            </select>
+          </div>
+        </div>
+        <button type="submit" class="button primary spaced">Evaluar controles</button>
+      </form>
+      <div class="card result-card">
+        <h3>Resultado de la evaluación</h3>
+        <p id="identityStatus" role="status">Completa la evaluación para ver los hallazgos.</p>
+        <div id="identityFindings"></div>
+        <button id="identityPdf" type="button" class="button spaced" disabled>Descargar plan de acción PDF <span class="pro-tag">PRO</span></button>
+        <p>La evaluación se basa en tus respuestas. Sirve para priorizar controles y no sustituye una auditoría certificada.</p>
+      </div>
+    </section>
     <section id="panel-framework" class="panel" role="tabpanel" aria-labelledby="tab-framework" hidden>
       <div class="section-head"><div><h2>Marco Legal Ecuador</h2><p>Fuentes oficiales para revisar obligaciones, documentar controles y gestionar incidentes.</p></div></div>
       <div class="card">
@@ -298,19 +360,10 @@
     </section>
     <div id="notification" class="notification" role="status" aria-live="polite" hidden></div>
   </main>
-  <section class="wrap" aria-labelledby="analytics-title">
-    <div class="card result-card">
-      <h2 id="analytics-title">Analítica opcional</h2>
-      <p>Si la activas, Microsoft Clarity registra visitas e interacciones de uso. El contenido de las herramientas y del modal de licencia se enmascara. La analítica está desactivada por defecto.</p>
-      <p>Al desactivarla, la página se recarga y se borran de la vista los datos que estés procesando. <a href="https://privacy.microsoft.com/es-es/privacystatement" rel="noopener noreferrer">Privacidad de Microsoft</a></p>
-      <button id="analyticsToggle" type="button" class="button" disabled>Activar analítica</button>
-      <p id="analyticsStatus" role="status">Analítica desactivada.</p>
-    </div>
-  </section>
   <footer class="wrap footer">
     <div><strong>Marco Legal Ecuador</strong><p>Scannion ayuda a reducir la exposición de datos, documentar controles y revisar señales de incidentes.</p><button id="frameworkLink" class="button">Ver marco legal</button></div>
-    <p class="official-links"><a href="https://www.spdp.gob.ec/">SPDP</a><a href="https://www.asambleanacional.gob.ec/">Asamblea Nacional</a><a href="https://www.funcionjudicial.gob.ec/">Función Judicial</a><a href="https://www.fiscalia.gob.ec/">Fiscalía</a><a href="https://www.telecomunicaciones.gob.ec/">MINTEL</a><a href="https://www.ecucert.gob.ec/">EcuCERT</a></p>
+    <p class="official-links"><a href="analitica.html">Analítica opcional</a><a href="https://www.spdp.gob.ec/">SPDP</a><a href="https://www.asambleanacional.gob.ec/">Asamblea Nacional</a><a href="https://www.funcionjudicial.gob.ec/">Función Judicial</a><a href="https://www.fiscalia.gob.ec/">Fiscalía</a><a href="https://www.telecomunicaciones.gob.ec/">MINTEL</a><a href="https://www.ecucert.gob.ec/">EcuCERT</a></p>
   </footer>
-  <dialog id="licenseDialog" data-clarity-mask="true" aria-labelledby="licenseTitle"><form id="licenseForm"><div class="dialog-head"><span class="eyebrow">SCANNION PRO</span><button id="licenseClose" type="button" class="icon-button" aria-label="Cerrar modal">×</button></div><h2 id="licenseTitle">Amplía tu espacio de trabajo.</h2><p>Archivos completos, análisis sin límite comercial e informes exportables.</p><div id="licensePlanChoice" hidden><label for="licensePlan">Tipo de compra</label><select id="licensePlan"><option value="legacy">Compra anterior</option><option id="licensePlan30" value="pro30" disabled hidden>Pro 30 días</option><option id="licensePlan6" value="pro6" disabled hidden>Pro 6 meses</option></select></div><label for="licenseKey">Clave de licencia</label><input id="licenseKey" type="password" placeholder="Clave de Gumroad" autocomplete="off" maxlength="128" required><p class="muted">Tu licencia mantiene la vigencia de tu compra en Gumroad. Cada sesión Pro dura hasta 8 horas y termina si recargas la página. Mientras tu licencia siga vigente, puedes ingresar la misma clave para iniciar otra sesión sin pagar de nuevo.</p><p id="licenseValidity" hidden></p><p id="licenseMessage" role="status"></p><button class="button primary full" type="submit">Activar Licencia Pro</button><button id="licenseRemove" type="button" class="button full" hidden>Desactivar en este navegador</button><button id="licenseRelease" type="button" class="button full" hidden>Liberar este navegador</button></form></dialog>
+  <dialog id="licenseDialog" aria-labelledby="licenseTitle"><form id="licenseForm"><div class="dialog-head"><span class="eyebrow">SCANNION PRO</span><button id="licenseClose" type="button" class="icon-button" aria-label="Cerrar modal">×</button></div><h2 id="licenseTitle">Amplía tu espacio de trabajo.</h2><p>Archivos completos, análisis sin límite comercial e informes exportables.</p><div id="licensePlanChoice" hidden><label for="licensePlan">Tipo de compra</label><select id="licensePlan"><option value="legacy">Compra anterior</option><option id="licensePlan30" value="pro30" disabled hidden>Pro 30 días</option><option id="licensePlan6" value="pro6" disabled hidden>Pro 6 meses</option></select></div><label for="licenseKey">Clave de licencia</label><input id="licenseKey" type="password" placeholder="Clave de Gumroad" autocomplete="off" maxlength="128" required><p class="muted">Tu licencia mantiene la vigencia de tu compra en Gumroad. Cada sesión Pro dura hasta 8 horas y termina si recargas la página. Mientras tu licencia siga vigente, puedes ingresar la misma clave para iniciar otra sesión sin pagar de nuevo.</p><p id="licenseValidity" hidden></p><p id="licenseMessage" role="status"></p><button class="button primary full" type="submit">Activar Licencia Pro</button><button id="licenseRemove" type="button" class="button full" hidden>Desactivar en este navegador</button><button id="licenseRelease" type="button" class="button full" hidden>Liberar este navegador</button></form></dialog>
 </body>
 </html>
