@@ -80,8 +80,8 @@ function gumroadUrl(metaName) {
     try {
         const url = new URL(document.querySelector(`meta[name="${metaName}"]`).content);
         if (url.protocol === 'https:' && !url.username && !url.password && !url.port &&
-            url.hostname === 'ionec.gumroad.com' &&
-            /^\/l\/[^/]+/.test(url.pathname)) return url.href;
+            url.hostname === 'ionec.gumroad.com' && !url.search && !url.hash &&
+            /^\/l\/[a-z0-9_-]+$/i.test(url.pathname)) return url.href;
     } catch { /* El producto todavía no tiene un enlace de compra configurado. */ }
 }
 

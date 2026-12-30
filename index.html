@@ -26,7 +26,7 @@
   <!-- Dependencias de lectura y exportación. Los módulos se cargan después del controlador. -->
   <script defer src="https://cdn.jsdelivr.net/npm/exif-js@2.3.0/exif.min.js" integrity="sha384-yqKeVZUr8fkF/I96V/5ux1kEisGhis8cBjJzYx7whhOT8MmCs4CsSyDEFEswxUE2" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js" integrity="sha384-weMABwrltA6jWR8DDe9Jp5blk+tZQh7ugpCsF3JwSA53WZM9/14PjS5LAJNHNjAI" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
-  <script defer src="app.js?v=security-20261230"></script>
+  <script defer src="app.js?v=checkout-20261230"></script>
   <script defer src="modules-core.js?v=pro-online"></script>
   <script defer src="modules-extended.js?v=security-20261230"></script>
   <script type="application/ld+json">
@@ -110,6 +110,7 @@
       <p class="subtitle">Suite de auditoría y privacidad local. Tus archivos se procesan en el navegador.</p>
       <p class="muted privacy">Los archivos y textos se procesan en memoria, sin subirse ni guardarse. La sesión Pro se conserva en memoria. La analítica opcional solo se ofrece en una página informativa separada. Las consultas externas envían el dominio a Google DNS o crt.sh. El servicio Pro verifica tu clave con Gumroad y, cuando solicitas una constancia, recibe solo la huella del informe. La revisión HTTPS opcional contacta al sitio. Las librerías se cargan desde CDN.</p>
       <button id="openReceipts" class="button spaced" type="button">Verificar un informe</button>
+      <a class="button spaced" href="filtro-ia.html">Abrir filtro reversible para IA</a>
     </section>
     <nav class="tabs" role="tablist" aria-label="Herramientas de auditoría">
       <button class="tab active" id="tab-data" role="tab" aria-selected="true" aria-controls="panel-data" tabindex="0">Anonimizador de datos</button>
@@ -322,6 +323,7 @@
     </section>
     <section id="proPlans" class="card result-card" aria-labelledby="proPlansTitle">
       <h2 id="proPlansTitle">Planes Pro</h2>
+      <p>El enlace de compra abre la tienda oficial <strong>ionec.gumroad.com</strong>. Gumroad procesa el pago. Scannion nunca solicita tarjetas.</p>
       <div class="tool-grid">
         <div>
           <h3>Pro 30 días · $9</h3>
