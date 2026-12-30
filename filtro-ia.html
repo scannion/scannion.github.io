@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; script-src-attr 'none'; style-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="description" content="Oculta datos con etiquetas antes de copiar texto a una IA y restaura las etiquetas en tu navegador.">
+  <link rel="canonical" href="https://scannion.github.io/filtro-ia.html">
+  <title>Filtro reversible para IA · Scannion</title>
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="filtro-ia.js"></script>
+</head>
+<body>
+  <header class="header wrap">
+    <a class="brand" href="./"><span class="brand-mark" aria-hidden="true">S</span><span>Scannion<span class="brand-dot">.</span></span></a>
+    <a class="button" href="./">Volver a las herramientas</a>
+  </header>
+  <main class="wrap">
+    <section class="hero">
+      <h1>Filtro reversible para IA</h1>
+      <p class="subtitle">Sustituye datos por etiquetas antes de copiar un texto a una IA. Pega después la respuesta aquí para restaurar las etiquetas en tu navegador.</p>
+      <p>La detección automática es orientativa. Selecciona manualmente nombres, datos bancarios, cláusulas y otros detalles sensibles que el filtro no reconozca. Revisa el resultado antes de copiarlo: el contexto también puede identificar a una persona.</p>
+    </section>
+    <section class="tool-grid" aria-label="Preparar texto para IA">
+      <div class="card">
+        <h2>1. Protege el texto</h2>
+        <label for="promptSource">Texto original</label>
+        <textarea id="promptSource" rows="10" maxlength="100000" autocomplete="off" spellcheck="false"></textarea>
+        <p>Para ocultar un fragmento adicional, selecciónalo en el texto original y pulsa «Marcar selección». Se protegen las coincidencias exactas. Si editas el original, vuelve a marcar los fragmentos.</p>
+        <div class="button-group">
+          <button id="promptMark" type="button" class="button">Marcar selección</button>
+          <button id="promptPrepare" type="button" class="button primary">Generar etiquetas</button>
+        </div>
+        <p id="promptPrepareStatus" role="status"></p>
+      </div>
+      <div class="card">
+        <h2>2. Revisa antes de copiar</h2>
+        <label for="promptProtected">Texto con etiquetas</label>
+        <textarea id="promptProtected" rows="10" autocomplete="off" spellcheck="false" readonly></textarea>
+        <button id="promptCopy" type="button" class="button" disabled>Copiar texto protegido</button>
+        <p id="promptCopyStatus" role="status"></p>
+        <p>Generar otro juego de etiquetas reemplaza la correspondencia anterior. Mantén esta pestaña abierta hasta restaurar la respuesta.</p>
+      </div>
+    </section>
+    <section class="card result-card">
+      <h2>3. Restaura la respuesta</h2>
+      <div class="tool-grid">
+        <div>
+          <label for="promptResponse">Respuesta de la IA</label>
+          <textarea id="promptResponse" rows="8" maxlength="160000" autocomplete="off" spellcheck="false"></textarea>
+        </div>
+        <div>
+          <label for="promptRestored">Respuesta con datos restaurados</label>
+          <textarea id="promptRestored" rows="8" autocomplete="off" spellcheck="false" readonly></textarea>
+        </div>
+      </div>
+      <div class="button-group spaced">
+        <button id="promptRestore" type="button" class="button primary" disabled>Restaurar etiquetas</button>
+        <button id="promptClear" type="button" class="button">Borrar sesión</button>
+      </div>
+      <p id="promptRestoreStatus" role="status"></p>
+      <p>La correspondencia se conserva en memoria. Borrar la sesión, cerrar o recargar la página elimina esa correspondencia.</p>
+    </section>
+  </main>
+</body>
+</html>
