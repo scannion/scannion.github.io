@@ -64,18 +64,35 @@ function planProduct(env, plan) {
   if (plan === 'legacy') return env.GUMROAD_PRODUCT_ID;
   const productId = plan === 'pro30' ? env.GUMROAD_PRODUCT_30_ID : plan === 'pro6' ? env.GUMROAD_PRODUCT_6_ID : null;
   if (!productId) throw new RequestError(400, 'Ese plan todavía no está habilitado.');
-  if (productId === env.GUMROAD_PRODUCT_ID ||
-      (env.GUMROAD_PRODUCT_30_ID && env.GUMROAD_PRODUCT_30_ID === env.GUMROAD_PRODUCT_6_ID)) {
+  if (plan === 'pro6' &&
+      (productId === env.GUMROAD_PRODUCT_ID || productId === env.GUMROAD_PRODUCT_30_ID)) {
     throw new RequestError(503, 'La configuración del producto Pro requiere revisión.');
   }
   return productId;
 }
 
-function purchaseDeadline(plan, purchase, now) {
+function confirmedSaleDate(purchase, now) {
   const sale = Date.parse(purchase.sale_timestamp);
   if (!Number.isFinite(sale) || sale > now) {
     throw new RequestError(503, 'Gumroad no confirmó la fecha de compra.');
   }
+  return sale;
+}
+
+function purchasedPlan(env, selected, productId, purchase, now) {
+  // For the reused product, Gumroad's verified sale date defines the terms.
+  // The plan selector is only a way to choose which product to verify.
+  if (productId === env.GUMROAD_PRODUCT_ID && productId === env.GUMROAD_PRODUCT_30_ID) {
+    const cutoff = Date.parse(env.GUMROAD_PRO30_START_AT);
+    if (!Number.isFinite(cutoff)) {
+      throw new RequestError(503, 'La fecha de lanzamiento del plan requiere revisión.');
+    }
+    return confirmedSaleDate(purchase, now) < cutoff ? 'legacy' : 'pro30';
+  }
+  return selected;
+}
+
+function purchaseDeadline(plan, sale) {
   if (plan === 'pro30') return sale + 30 * 24 * 60 * 60 * 1000;
 
   // Six calendar months in UTC, clamped to the last day of short months.
@@ -92,12 +109,8 @@ async function activate(request, env, now) {
   await limit(env, 'activate:' + (request.headers.get('CF-Connecting-IP') ?? 'unknown'));
   const { license, plan = 'legacy', browserToken } = await readBody(request);
   const productId = planProduct(env, plan);
-  const bindBrowser = plan !== 'legacy';
   if (typeof license !== 'string' || !license.trim() || license.length > 128) {
     throw new RequestError(400, 'Ingresa una clave de Gumroad válida.');
-  }
-  if (bindBrowser && (typeof browserToken !== 'string' || !tokenPattern.test(browserToken))) {
-    throw new RequestError(400, 'Activa desde un navegador que permita guardar la vinculación.');
   }
   await limit(env, 'license:' + await digest(license.trim().toUpperCase()));
   let result;
@@ -123,19 +136,24 @@ async function activate(request, env, now) {
       typeof id !== 'string' || !id || id.length > 128) {
     throw new RequestError(403, 'Gumroad no confirmó una compra activa para Scannion Pro.');
   }
+  const effectivePlan = purchasedPlan(env, plan, productId, purchase, now);
+  const bindBrowser = effectivePlan !== 'legacy';
   const expiry = [
     purchase.subscription_ended_at, purchase.subscription_cancelled_at, purchase.subscription_failed_at
   ].filter(Boolean).map(Date.parse);
   if (expiry.some(value => !Number.isFinite(value))) {
     throw new RequestError(503, 'No se pudo confirmar el plazo de la compra.');
   }
-  const planUntil = bindBrowser ? purchaseDeadline(plan, purchase, now) : Infinity;
+  const planUntil = bindBrowser ? purchaseDeadline(effectivePlan, confirmedSaleDate(purchase, now)) : Infinity;
   const licenseExpiresAt = Math.min(planUntil, ...expiry);
   const expiresAt = Math.min(now + SESSION_MS, licenseExpiresAt);
   if (purchase.refunded || purchase.chargebacked || (purchase.disputed && !purchase.dispute_won) || expiresAt <= now) {
     await env.DB.prepare('DELETE FROM sessions WHERE purchase_id = ?').bind(id).run();
     if (planUntil <= now) throw new RequestError(403, 'El plazo de esta licencia Pro ya venció.');
     throw new RequestError(403, 'Gumroad no confirmó una compra activa para Scannion Pro.');
+  }
+  if (bindBrowser && (typeof browserToken !== 'string' || !tokenPattern.test(browserToken))) {
+    throw new RequestError(400, 'Selecciona tu plan y permite el almacenamiento local para vincular la licencia con este navegador.');
   }
   const token = random(32);
   const browserDigest = bindBrowser ? await digest(browserToken) : null;
