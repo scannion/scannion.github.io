@@ -103,7 +103,7 @@ for (const [plan, suffix] of [['pro30', '30'], ['pro6', '6']]) {
     $('licensePlanChoice').hidden = false;
 }
 if (!$('licensePlanChoice').hidden) {
-    if (!$('licensePlan30').disabled) $('licensePlan').value = 'pro30';
+    $('licensePlan').value = $('licensePlan30').disabled ? 'pro6' : 'pro30';
     $('buyLicense').href = '#proPlans';
     $('buyLicense').removeAttribute('target');
     $('buyLicense').textContent = 'Ver planes Pro (desde $9)';
@@ -170,8 +170,8 @@ $('licenseForm').addEventListener('submit', async (event) => {
     $('licenseMessage').textContent = 'Verificando licencia…';
     try {
         const plan = $('licensePlan').value;
-        const body = { license, plan };
-        if (plan !== 'legacy') body.browserToken = registeredBrowserToken();
+        if (!plan) throw new Error('No hay planes Pro disponibles para activar.');
+        const body = { license, plan, browserToken: registeredBrowserToken() };
         const result = await callPro('/v1/activate', { method: 'POST', body });
         if (!/^[a-f0-9]{64}$/.test(result.token || '') || !Number.isFinite(result.expiresAt) ||
             result.expiresAt <= Date.now() || result.expiresAt - Date.now() > 9 * 60 * 60 * 1000) {
