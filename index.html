@@ -139,6 +139,13 @@
         </div>
       </div>
       <div class="card result-card"><div class="result-head"><div><h3>Vista previa protegida</h3><p id="dataSummary" class="muted" role="status">Carga un archivo para comenzar.</p></div><span class="badge">PRIMERAS 20 FILAS</span></div><div id="dataPreview" class="table-wrap"><div class="empty-state"><span aria-hidden="true">▦</span>Tu vista previa aparecerá aquí.</div></div><div class="export-bar"><p id="dataLimit">Gratis: primeras 20 filas de la hoja seleccionada.</p><div class="button-group"><button id="csvDownload" class="button" disabled>Descargar CSV</button><button id="xlsxDownload" class="button primary" disabled>Descargar XLSX</button></div></div></div>
+      <section class="card result-card" aria-labelledby="plan-examples-data">
+        <h3 id="plan-examples-data">Gratis y Pro en la práctica</h3>
+        <div class="tool-grid">
+          <div><h4>Gratis</h4><p>Enmascara cédulas, RUC, correos, teléfonos y nombres en CSV o Excel. Puedes descargar hasta 20 filas.</p></div>
+          <div><h4>Pro</h4><p>Elige entre enmascarar o sustituir los datos por valores ficticios. Exporta las filas completas y conserva todas las hojas al descargar en XLSX.</p></div>
+        </div>
+      </section>
     </section>
     <section id="panel-web" class="panel" role="tabpanel" aria-labelledby="tab-web" hidden>
       <div class="section-head"><div><div class="eyebrow">POSTURA DE SEGURIDAD</div><h2>Conoce las señales de tu dominio.</h2><p>Revisa protección de correo y prepara tu revisión web.</p></div><span class="chip">DNS OVER HTTPS</span></div>
@@ -166,11 +173,25 @@
         </form>
         <p id="receiptVerifyStatus" role="status"></p>
       </details>
+      <section class="card result-card" aria-labelledby="plan-examples-web">
+        <h3 id="plan-examples-web">Gratis y Pro en la práctica</h3>
+        <div class="tool-grid">
+          <div><h4>Gratis</h4><p>Consulta SPF, MX y DMARC, revisa el puntaje de riesgo y verifica un PDF si ya tienes su código de constancia.</p></div>
+          <div><h4>Pro</h4><p>Revisa las cabeceras HTTPS del dominio o pega una respuesta para evaluarla. Descarga un informe ejecutivo en PDF y, si lo necesitas, emite su constancia.</p></div>
+        </div>
+      </section>
     </section>
     <section id="panel-local" class="panel" role="tabpanel" aria-labelledby="tab-local" hidden>
       <div class="section-head"><div><div class="eyebrow">TRIAJE DE INCIDENTES</div><h2>Encuentra señales entre las líneas.</h2><p>Analiza cabeceras, enlaces y errores sin enviar su contenido.</p></div><span class="chip">EML / TXT / LOG</span></div>
       <div class="card"><div class="input-row local-controls"><div><label for="analysisType">Tipo de análisis</label><select id="analysisType"><option value="auto">Detectar automáticamente</option><option value="email">Correo / cabeceras</option><option value="log">Archivo de log</option></select></div><label class="button file-button" for="localFile">Abrir archivo<input id="localFile" type="file" accept=".eml,.txt,.log" class="file-input"></label></div><label for="localText">Contenido a analizar</label><textarea id="localText" rows="12" spellcheck="false" placeholder="Pega aquí cabeceras de correo, un mensaje .eml o registros de acceso…"></textarea><div class="export-bar"><p id="localLimit">Gratis: primeras 100 líneas. Pro: análisis sin límite comercial.</p><div class="button-group"><button id="clearLocal" class="button">Limpiar</button><button id="analyzeLocal" class="button primary">Analizar contenido</button></div></div><p id="localFileInfo" class="muted"></p></div>
       <div id="localResults" class="card result-card"><div class="empty-state"><span aria-hidden="true">≡</span>El reporte de incidentes aparecerá aquí.</div></div><div class="export-bar"><p>Las señales son heurísticas. Las cabeceras pegadas pueden estar falsificadas; no se valida criptográficamente DKIM.</p><button id="incidentDownload" class="button" disabled>Exportar reporte de incidentes PDF <span class="pro-tag">PRO</span></button></div>
+      <section class="card result-card" aria-labelledby="plan-examples-local">
+        <h3 id="plan-examples-local">Gratis y Pro en la práctica</h3>
+        <div class="tool-grid">
+          <div><h4>Gratis</h4><p>Analiza las primeras 100 líneas de un .eml, texto o log. Revisa señales en cabeceras, enlaces y errores repetidos.</p></div>
+          <div><h4>Pro</h4><p>Analiza todas las líneas que el navegador pueda procesar. Si el log tiene 120 líneas, revisa las 120 y exporta el reporte de incidentes en PDF.</p></div>
+        </div>
+      </section>
     </section>
     <section id="panel-metadata" class="panel" role="tabpanel" aria-labelledby="tab-metadata" hidden>
       <div class="section-head"><div><h2>Auditor de metadatos</h2><p>Inspecciona y limpia archivos JPG, PNG y PDF en tu navegador.</p></div></div>
@@ -181,6 +202,13 @@
         <button id="metadataClean" class="button primary" disabled>Descargar copia limpia <span class="pro-tag">PRO</span></button>
         <p>Las imágenes se recodifican y pueden cambiar de tamaño en bytes o perder animación. En PDF se eliminan las propiedades de documento, los bloques de metadatos detectables y los adjuntos declarados. Revisa el contenido visible y otros datos incrustados antes de compartir. La edición invalida firmas digitales.</p>
       </div>
+      <section class="card result-card" aria-labelledby="plan-examples-metadata">
+        <h3 id="plan-examples-metadata">Gratis y Pro en la práctica</h3>
+        <div class="tool-grid">
+          <div><h4>Gratis</h4><p>Inspecciona los metadatos detectados en JPG, PNG y PDF antes de compartirlos.</p></div>
+          <div><h4>Pro</h4><p>Descarga una copia limpia. Por ejemplo, guarda una imagen sin sus metadatos originales o un PDF sin las propiedades de documento y los adjuntos detectados.</p></div>
+        </div>
+      </section>
     </section>
     <section id="panel-legal" class="panel" role="tabpanel" aria-labelledby="tab-legal" hidden>
       <div class="section-head"><div><h2>Generador de textos LOPDP</h2><p>Completa el formulario con información del tratamiento. Revisa los borradores y completa los campos pendientes antes de publicar o firmar.</p></div></div>
@@ -201,6 +229,13 @@
         <pre class="report-lines" id="legalOutput" role="status"></pre>
         <div class="button-group"><button id="legalText" class="button" disabled>Paquete TXT <span class="pro-tag">PRO</span></button><button id="legalPdf" class="button" disabled>Paquete PDF <span class="pro-tag">PRO</span></button></div>
       </div>
+      <section class="card result-card" aria-labelledby="plan-examples-legal">
+        <h3 id="plan-examples-legal">Gratis y Pro en la práctica</h3>
+        <div class="tool-grid">
+          <div><h4>Gratis</h4><p>Genera y revisa el borrador de un aviso de privacidad de acuerdo con las respuestas del formulario.</p></div>
+          <div><h4>Pro</h4><p>Añade los borradores de consentimiento informado y acuerdo de confidencialidad. Descarga el paquete completo en TXT o PDF.</p></div>
+        </div>
+      </section>
     </section>
     <section id="panel-ct" class="panel" role="tabpanel" aria-labelledby="tab-ct" hidden>
       <div class="section-head"><div><h2>Subdominios en certificados públicos</h2><p>Consulta crt.sh. Los nombres observados en certificados pueden pertenecer a sitios inactivos.</p></div></div>
@@ -211,6 +246,13 @@
         <pre id="ctOutput" class="report-lines scroll-report" role="status"></pre>
         <div class="button-group"><button id="ctCsv" class="button" disabled>Inventario CSV <span class="pro-tag">PRO</span></button><button id="ctPdf" class="button" disabled>Inventario PDF <span class="pro-tag">PRO</span></button></div>
       </div>
+      <section class="card result-card" aria-labelledby="plan-examples-ct">
+        <h3 id="plan-examples-ct">Gratis y Pro en la práctica</h3>
+        <div class="tool-grid">
+          <div><h4>Gratis</h4><p>Consulta certificados públicos y revisa hasta 10 nombres de subdominios observados, incluidos registros históricos.</p></div>
+          <div><h4>Pro</h4><p>Filtra los nombres observados por certificado vigente y descarga el inventario resultante en CSV o PDF.</p></div>
+        </div>
+      </section>
     </section>
     <section id="panel-password" class="panel" role="tabpanel" aria-labelledby="tab-password" hidden>
       <div class="section-head"><div><h2>Contraseñas y frases de paso</h2><p>Genera claves aleatorias en español o evalúa patrones básicos de una contraseña de ejemplo.</p></div></div>
@@ -232,6 +274,13 @@
           <p id="bulkStatus" role="status"></p><p>El CSV contiene las claves en texto claro. Importa el archivo en un gestor autorizado y exige su cambio al primer uso.</p>
         </div>
       </div>
+      <section class="card result-card" aria-labelledby="plan-examples-password">
+        <h3 id="plan-examples-password">Gratis y Pro en la práctica</h3>
+        <div class="tool-grid">
+          <div><h4>Gratis</h4><p>Genera una contraseña o frase de paso y evalúa patrones de una contraseña de ejemplo en tu navegador.</p></div>
+          <div><h4>Pro</h4><p>Genera hasta 50 claves temporales por lote y descarga el listado en CSV.</p></div>
+        </div>
+      </section>
     </section>
     <section id="panel-identity" class="panel" role="tabpanel" aria-labelledby="tab-identity" hidden>
       <div class="section-head"><div><div class="eyebrow">PREVENCIÓN EN ECUADOR</div><h2>Auditor de riesgo de suplantación</h2><p>Evalúa cómo confirmas la identidad en un proceso de tu organización. Responde sobre el proceso, sin incluir datos de personas.</p></div></div>
@@ -293,6 +342,13 @@
         <button id="identityPdf" type="button" class="button spaced" disabled>Descargar plan de acción PDF <span class="pro-tag">PRO</span></button>
         <p>La evaluación se basa en tus respuestas. Sirve para priorizar controles y no sustituye una auditoría certificada.</p>
       </div>
+      <section class="card result-card" aria-labelledby="plan-examples-identity">
+        <h3 id="plan-examples-identity">Gratis y Pro en la práctica</h3>
+        <div class="tool-grid">
+          <div><h4>Gratis</h4><p>Evalúa los controles de un proceso y revisa en pantalla qué falta, qué debes verificar y qué acciones puedes priorizar.</p></div>
+          <div><h4>Pro</h4><p>Descarga en PDF el plan de acción con prioridades, responsables sugeridos y evidencias para documentar.</p></div>
+        </div>
+      </section>
     </section>
     <section id="panel-framework" class="panel" role="tabpanel" aria-labelledby="tab-framework" hidden>
       <div class="section-head"><div><h2>Marco Legal Ecuador</h2><p>Fuentes oficiales para revisar obligaciones, documentar controles y gestionar incidentes.</p></div></div>
@@ -307,19 +363,7 @@
         <p>Las verificaciones DNS, HTTPS y de correo ayudan a documentar hallazgos y priorizar controles. Consulta las guías y canales oficiales para tu organización.</p>
         <p><a href="https://www.telecomunicaciones.gob.ec/">MINTEL</a> · <a href="https://www.ecucert.gob.ec/">EcuCERT</a></p>
       </div>
-    </section>
-    <section class="card result-card" aria-labelledby="planExamplesTitle">
-      <h2 id="planExamplesTitle">Gratis y Pro en la práctica</h2>
-      <div class="tool-grid">
-        <div>
-          <h3>Gratis · Revisa una muestra</h3>
-          <p>Carga un CSV de 200 clientes y descarga las primeras 20 filas enmascaradas. Si cargas un log de 120 líneas, puedes revisar las primeras 100.</p>
-        </div>
-        <div>
-          <h3>Pro · Procesa el archivo completo</h3>
-          <p>Con los mismos archivos puedes exportar las 200 filas con datos ficticios y analizar las 120 líneas del log. También puedes descargar el reporte de incidentes en PDF y guardar una copia de otro PDF con los metadatos detectados eliminados.</p>
-        </div>
-      </div>
+      <p>Las guías y fuentes de esta pestaña están disponibles de forma gratuita.</p>
     </section>
     <section id="proPlans" class="card result-card" aria-labelledby="proPlansTitle">
       <h2 id="proPlansTitle">Planes Pro</h2>
