@@ -78,6 +78,7 @@ function updatePlan() {
         $('licenseValidity').textContent = `Vigencia de esta licencia: hasta el ${expiry} (hora local).`;
     }
     $('buyLicense').hidden = state.pro || !$('buyLicense').hasAttribute('href');
+    $('proPlans').hidden = state.pro;
     document.dispatchEvent(new Event('scannion:plan'));
 }
 
