@@ -89,11 +89,19 @@ function purchasedPlan(env, selected, productId, purchase, now) {
     }
     return confirmedSaleDate(purchase, now) < cutoff ? 'legacy' : 'pro30';
   }
+  if (selected === 'pro6') {
+    const cutoff = Date.parse(env.GUMROAD_PRO180_START_AT);
+    if (!Number.isFinite(cutoff)) {
+      throw new RequestError(503, 'La fecha de lanzamiento del plan requiere revisión.');
+    }
+    return confirmedSaleDate(purchase, now) < cutoff ? 'pro6' : 'pro180';
+  }
   return selected;
 }
 
 function purchaseDeadline(plan, sale) {
   if (plan === 'pro30') return sale + 30 * 24 * 60 * 60 * 1000;
+  if (plan === 'pro180') return sale + 180 * 24 * 60 * 60 * 1000;
 
   // Six calendar months in UTC, clamped to the last day of short months.
   const end = new Date(sale);
@@ -184,7 +192,7 @@ async function activate(request, env, now) {
   if (!results.at(-1).results.length) {
     throw new RequestError(409, 'Esta licencia está vinculada a otro navegador. Libérala desde ese navegador antes de volver a activarla. Evita compartir tu clave.');
   }
-  return { token, expiresAt, licenseExpiresAt: Number.isFinite(licenseExpiresAt) ? licenseExpiresAt : null, browserBound: bindBrowser };
+  return { token, expiresAt, licenseExpiresAt: Number.isFinite(licenseExpiresAt) ? licenseExpiresAt : null, browserBound: bindBrowser, plan: effectivePlan };
 }
 
 async function session(request, env, now) {

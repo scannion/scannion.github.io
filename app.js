@@ -183,7 +183,8 @@ $('licenseForm').addEventListener('submit', async (event) => {
             throw new Error('No se recibió una sesión válida.');
         }
         clearTimeout(proTimer);
-        proSession = { ...result, planLabel: result.browserBound ? option.label : 'Pro' };
+        const planLabel = result.plan === 'pro6' ? 'Pro (condiciones originales)' : option.label;
+        proSession = { ...result, planLabel: result.browserBound ? planLabel : 'Pro' };
         proTimer = setTimeout(() => { endPro(); notify('Tu sesión Pro venció. Vuelve a activar la licencia.'); }, result.expiresAt - Date.now());
         state.pro = true;
         updatePlan();

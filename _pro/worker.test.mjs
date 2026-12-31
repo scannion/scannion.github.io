@@ -112,6 +112,7 @@ test('Plazos y navegador: vinculación exclusiva, traslado voluntario y límite 
   const sales = {
     thirty: ['sale-30', 'product-30', '2026-08-20T13:25:00Z'],
     six: ['sale-6', 'product-6', '2026-08-31T06:15:00Z'],
+    oneEighty: ['sale-180', 'product-6', '2026-09-01T05:00:00Z'],
     old: ['sale-expired', 'product-30', '2026-07-10T13:25:00Z'],
     invalidDate: ['sale-invalid-date', 'product-6', 'not-a-date'],
     short: ['sale-short', 'product-30', '2026-08-16T13:00:00Z']
@@ -127,6 +128,7 @@ test('Plazos y navegador: vinculación exclusiva, traslado voluntario y límite 
   assert.equal((await activate('thirty', 'pro30', browserA)).status, 400);
   env.GUMROAD_PRODUCT_30_ID = 'product-30';
   env.GUMROAD_PRODUCT_6_ID = 'product-6';
+  env.GUMROAD_PRO180_START_AT = '2026-09-01T00:00:00-05:00';
   try {
     assert.equal((await activate('thirty', 'legacy')).status, 403);
     assert.equal((await activate('thirty', 'pro6', browserA)).status, 403);
@@ -164,11 +166,16 @@ test('Plazos y navegador: vinculación exclusiva, traslado voluntario y límite 
 
     const halfYear = await (await activate('six', 'pro6', browserA)).json();
     assert.equal(halfYear.licenseExpiresAt, Date.parse('2027-02-28T06:15:00Z'));
+    assert.equal(halfYear.plan, 'pro6');
+    const exact = await (await activate('oneEighty', 'pro6', browserA)).json();
+    assert.equal(exact.plan, 'pro180');
+    assert.equal(exact.licenseExpiresAt, Date.parse('2027-02-28T05:00:00Z'));
     const nearEnd = await (await activate('short', 'pro30', browserA)).json();
     assert.equal(nearEnd.expiresAt, Date.parse('2026-09-15T13:00:00Z'));
   } finally {
     delete env.GUMROAD_PRODUCT_30_ID;
     delete env.GUMROAD_PRODUCT_6_ID;
+    delete env.GUMROAD_PRO180_START_AT;
   }
 });
 
