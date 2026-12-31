@@ -577,6 +577,12 @@ dialog::backdrop {
 dialog p {
   font-size:13px;
 }
+dialog .license-action-help {
+  margin:6px 0 0;
+}
+dialog button[hidden]+.license-action-help {
+  display:none;
+}
 .dialog-head {
   display:flex;
   align-items:center;

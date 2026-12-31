@@ -20,7 +20,7 @@
   <meta property="og:locale" content="es_EC">
   <title>Scannion · Auditoría y privacidad local</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 40 40%27%3E%3Crect width=%2740%27 height=%2740%27 rx=%2710%27 fill=%27%2353e5bb%27/%3E%3Ctext x=%2720%27 y=%2729%27 text-anchor=%27middle%27 font-family=%27sans-serif%27 font-weight=%27700%27 font-size=%2728%27 fill=%27%23090e17%27%3ES%3C/text%3E%3C/svg%3E">
-  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="styles.css?v=licencia-contacto">
   <script defer src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js" integrity="sha384-EnyY0/GSHQGSxSgMwaIPzSESbqoOLSexfnSMN2AP+39Ckmn92stwABZynq1JyzdT" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/jspdf@4.2.1/dist/jspdf.umd.min.js" integrity="sha384-qovJwSBbRDPP5cEjCp8S0UP66wrvnjaa60XMOGzTNanrThcrGfXfnZkvgY8N1KT3" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
   <!-- Dependencias de lectura y exportación. Los módulos se cargan después del controlador. -->
@@ -365,7 +365,39 @@
   <footer class="wrap footer">
     <div><strong>Marco Legal Ecuador</strong><p>Scannion ayuda a reducir la exposición de datos, documentar controles y revisar señales de incidentes.</p><button id="frameworkLink" class="button">Ver marco legal</button></div>
     <p class="official-links"><a href="analitica.html">Analítica opcional</a><a href="https://www.spdp.gob.ec/">SPDP</a><a href="https://www.asambleanacional.gob.ec/">Asamblea Nacional</a><a href="https://www.funcionjudicial.gob.ec/">Función Judicial</a><a href="https://www.fiscalia.gob.ec/">Fiscalía</a><a href="https://www.telecomunicaciones.gob.ec/">MINTEL</a><a href="https://www.ecucert.gob.ec/">EcuCERT</a></p>
+    <div>
+      <strong>Contacto</strong>
+      <p>Para consultas, inquietudes o propuestas de negocio, escribe a <a href="mailto:contact.ion.ec@gmail.com">contact.ion.ec@gmail.com</a>.</p>
+    </div>
   </footer>
-  <dialog id="licenseDialog" aria-labelledby="licenseTitle"><form id="licenseForm"><div class="dialog-head"><span class="eyebrow">SCANNION PRO</span><button id="licenseClose" type="button" class="icon-button" aria-label="Cerrar modal">×</button></div><h2 id="licenseTitle">Amplía tu espacio de trabajo.</h2><p>Archivos completos, análisis sin límite comercial e informes exportables.</p><div id="licensePlanChoice" hidden><label for="licensePlan">Tipo de compra</label><select id="licensePlan"><option value="legacy">Compra anterior</option><option id="licensePlan30" value="pro30" disabled hidden>Pro 30 días</option><option id="licensePlan6" value="pro6" disabled hidden>Pro 6 meses</option></select></div><label for="licenseKey">Clave de licencia</label><input id="licenseKey" type="password" placeholder="Clave de Gumroad" autocomplete="off" maxlength="128" required><p class="muted">Tu licencia mantiene la vigencia de tu compra en Gumroad. Cada sesión Pro dura hasta 8 horas y termina si recargas la página. Mientras tu licencia siga vigente, puedes ingresar la misma clave para iniciar otra sesión sin pagar de nuevo.</p><p id="licenseValidity" hidden></p><p id="licenseMessage" role="status"></p><button class="button primary full" type="submit">Activar Licencia Pro</button><button id="licenseRemove" type="button" class="button full" hidden>Desactivar en este navegador</button><button id="licenseRelease" type="button" class="button full" hidden>Liberar este navegador</button></form></dialog>
+  <dialog id="licenseDialog" aria-labelledby="licenseTitle">
+    <form id="licenseForm">
+      <div class="dialog-head">
+        <span class="eyebrow">SCANNION PRO</span>
+        <button id="licenseClose" type="button" class="icon-button" aria-label="Cerrar el diálogo de licencia">×</button>
+      </div>
+      <h2 id="licenseTitle">Amplía tu espacio de trabajo.</h2>
+      <p>Archivos completos, análisis sin límite comercial e informes exportables.</p>
+      <div id="licensePlanChoice" hidden>
+        <label for="licensePlan">Tipo de compra</label>
+        <select id="licensePlan">
+          <option value="legacy">Compra anterior</option>
+          <option id="licensePlan30" value="pro30" disabled hidden>Pro 30 días</option>
+          <option id="licensePlan6" value="pro6" disabled hidden>Pro 6 meses</option>
+        </select>
+      </div>
+      <label for="licenseKey">Clave de licencia</label>
+      <input id="licenseKey" type="password" placeholder="Clave de Gumroad" autocomplete="off" maxlength="128" required>
+      <p class="muted">Cada sesión Pro dura hasta 8 horas y termina si recargas la página. Mientras tu licencia siga vigente, puedes ingresar la misma clave para iniciar otra sesión sin pagar de nuevo.</p>
+      <p id="licenseValidity" hidden></p>
+      <p id="licenseMessage" role="status"></p>
+      <button class="button primary full" type="submit" aria-describedby="licenseActivateHelp">Activar Licencia Pro</button>
+      <p id="licenseActivateHelp" class="license-action-help">Verifica la clave de Gumroad e inicia una sesión Pro si la licencia está vigente.</p>
+      <button id="licenseRemove" type="button" class="button full" aria-describedby="licenseRemoveHelp" hidden>Desactivar en este navegador</button>
+      <p id="licenseRemoveHelp" class="license-action-help">Cierra la sesión y vuelve al plan gratuito. La licencia sigue vinculada a este perfil del navegador.</p>
+      <button id="licenseRelease" type="button" class="button full" aria-describedby="licenseReleaseHelp" hidden>Liberar este navegador</button>
+      <p id="licenseReleaseHelp" class="license-action-help">Cierra la sesión y quita la vinculación. Así puedes activar la misma clave en otro equipo o perfil del navegador.</p>
+    </form>
+  </dialog>
 </body>
 </html>
