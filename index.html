@@ -26,7 +26,7 @@
   <!-- Dependencias de lectura y exportación. Los módulos se cargan después del controlador. -->
   <script defer src="https://cdn.jsdelivr.net/npm/exif-js@2.3.0/exif.min.js" integrity="sha384-yqKeVZUr8fkF/I96V/5ux1kEisGhis8cBjJzYx7whhOT8MmCs4CsSyDEFEswxUE2" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js" integrity="sha384-weMABwrltA6jWR8DDe9Jp5blk+tZQh7ugpCsF3JwSA53WZM9/14PjS5LAJNHNjAI" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
-  <script defer src="app.js?v=planes-pro-vigentes"></script>
+  <script defer src="app.js?v=gestionar-licencia-pro"></script>
   <script defer src="modules-core.js?v=pro-online"></script>
   <script defer src="modules-extended.js?v=security-20261230"></script>
   <script type="application/ld+json">
@@ -332,7 +332,7 @@
           <p id="pro30Pending">Compra aún no disponible.</p>
         </div>
         <div>
-          <h3>Pro 6 meses · $29</h3>
+          <h3>Pro 6 meses · $39</h3>
           <p>Un solo pago. Vigencia de 6 meses naturales desde la compra.</p>
           <a id="buyPro6" class="button" hidden>Obtener Pro 6 meses</a>
           <p id="pro6Pending">Compra aún no disponible.</p>
@@ -377,21 +377,24 @@
         <button id="licenseClose" type="button" class="icon-button" aria-label="Cerrar el diálogo de licencia">×</button>
       </div>
       <h2 id="licenseTitle">Amplía tu espacio de trabajo.</h2>
-      <p>Archivos completos, análisis sin límite comercial e informes exportables.</p>
-      <div id="licensePlanChoice" hidden>
-        <label for="licensePlan">Tipo de compra</label>
-        <select id="licensePlan">
-          <option id="licensePlan30" value="pro30" disabled hidden>Pro 30 días</option>
-          <option id="licensePlan6" value="pro6" disabled hidden>Pro 6 meses</option>
-        </select>
+      <div id="licenseActivation">
+        <p>Archivos completos, análisis sin límite comercial e informes exportables.</p>
+        <div id="licensePlanChoice" hidden>
+          <label for="licensePlan">Tipo de compra</label>
+          <select id="licensePlan">
+            <option id="licensePlan30" value="pro30" disabled hidden>Pro 30 días</option>
+            <option id="licensePlan6" value="pro6" disabled hidden>Pro 6 meses</option>
+          </select>
+        </div>
+        <label for="licenseKey">Clave de licencia</label>
+        <input id="licenseKey" type="password" placeholder="Clave de Gumroad" autocomplete="off" maxlength="128" required>
+        <button class="button primary full" type="submit" aria-describedby="licenseActivateHelp">Activar Licencia Pro</button>
+        <p id="licenseActivateHelp" class="license-action-help">Verifica la clave de Gumroad e inicia una sesión Pro si la licencia está vigente.</p>
       </div>
-      <label for="licenseKey">Clave de licencia</label>
-      <input id="licenseKey" type="password" placeholder="Clave de Gumroad" autocomplete="off" maxlength="128" required>
-      <p class="muted">Cada sesión Pro dura hasta 8 horas y termina si recargas la página. Mientras tu licencia siga vigente, puedes ingresar la misma clave para iniciar otra sesión sin pagar de nuevo.</p>
+      <p id="licenseActivePlan" hidden></p>
       <p id="licenseValidity" hidden></p>
+      <p class="muted">Cada sesión Pro dura hasta 8 horas y termina si recargas la página. Mientras tu licencia siga vigente, puedes ingresar la misma clave para iniciar otra sesión sin pagar de nuevo.</p>
       <p id="licenseMessage" role="status"></p>
-      <button class="button primary full" type="submit" aria-describedby="licenseActivateHelp">Activar Licencia Pro</button>
-      <p id="licenseActivateHelp" class="license-action-help">Verifica la clave de Gumroad e inicia una sesión Pro si la licencia está vigente.</p>
       <button id="licenseRemove" type="button" class="button full" aria-describedby="licenseRemoveHelp" hidden>Desactivar en este navegador</button>
       <p id="licenseRemoveHelp" class="license-action-help">Cierra la sesión y vuelve al plan gratuito. La licencia sigue vinculada a este perfil del navegador.</p>
       <button id="licenseRelease" type="button" class="button full" aria-describedby="licenseReleaseHelp" hidden>Liberar este navegador</button>

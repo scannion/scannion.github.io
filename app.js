@@ -65,6 +65,11 @@ function requirePro() {
 function updatePlan() {
     $('planBadge').textContent = state.pro ? 'PRO ACTIVO' : 'PLAN GRATUITO';
     $('licenseOpen').textContent = state.pro ? 'Gestionar Licencia Pro' : 'Activar Licencia Pro';
+    $('licenseTitle').textContent = state.pro ? 'Gestionar Licencia Pro' : 'Amplía tu espacio de trabajo.';
+    $('licenseActivation').hidden = state.pro;
+    $('licenseKey').disabled = state.pro;
+    $('licenseActivePlan').hidden = !state.pro;
+    $('licenseActivePlan').textContent = state.pro ? `Plan activo: ${proSession.planLabel}` : '';
     $('licenseRemove').hidden = !state.pro;
     $('licenseRelease').hidden = !state.pro || !proSession?.browserBound;
     $('licenseValidity').hidden = !state.pro || !Number.isFinite(proSession?.licenseExpiresAt);
@@ -162,23 +167,23 @@ function endPro() {
 $('licenseForm').addEventListener('submit', async (event) => {
     event.preventDefault();
     const button = event.currentTarget.querySelector('[type=submit]');
-    if (button.disabled) return;
+    if (state.pro || button.disabled) return;
     button.disabled = $('licenseRemove').disabled = $('licenseRelease').disabled = true;
     const input = $('licenseKey');
     const license = input.value.trim();
     input.value = '';
     $('licenseMessage').textContent = 'Verificando licencia…';
     try {
-        const plan = $('licensePlan').value;
-        if (!plan) throw new Error('No hay planes Pro disponibles para activar.');
-        const body = { license, plan, browserToken: registeredBrowserToken() };
+        const option = $('licensePlan').selectedOptions[0];
+        if (!option || option.disabled) throw new Error('No hay planes Pro disponibles para activar.');
+        const body = { license, plan: option.value, browserToken: registeredBrowserToken() };
         const result = await callPro('/v1/activate', { method: 'POST', body });
         if (!/^[a-f0-9]{64}$/.test(result.token || '') || !Number.isFinite(result.expiresAt) ||
             result.expiresAt <= Date.now() || result.expiresAt - Date.now() > 9 * 60 * 60 * 1000) {
             throw new Error('No se recibió una sesión válida.');
         }
         clearTimeout(proTimer);
-        proSession = result;
+        proSession = { ...result, planLabel: result.browserBound ? option.label : 'Pro' };
         proTimer = setTimeout(() => { endPro(); notify('Tu sesión Pro venció. Vuelve a activar la licencia.'); }, result.expiresAt - Date.now());
         state.pro = true;
         updatePlan();
