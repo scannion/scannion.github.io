@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="dark">
   <meta name="referrer" content="no-referrer">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js https://cdn.jsdelivr.net/npm/jspdf@4.2.1/dist/jspdf.umd.min.js https://cdn.jsdelivr.net/npm/exif-js@2.3.0/exif.min.js https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js; script-src-attr 'none'; style-src 'self'; connect-src https:; img-src 'self' data:; font-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdn.jsdelivr.net/npm/jspdf@4.2.1/dist/jspdf.umd.min.js; script-src-attr 'none'; style-src 'self'; connect-src https://dns.google https://crt.sh https://scannion-pro.scannion.workers.dev; worker-src 'self'; img-src 'self' data:; font-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
   <meta name="scannion-pro-api" content="https://scannion-pro.scannion.workers.dev">
   <meta name="scannion-pro-purchase" content="">
   <meta name="scannion-pro-purchase-pro30" content="https://ionec.gumroad.com/l/pro-30-dias">
@@ -21,14 +21,12 @@
   <title>Scannion · Auditoría y privacidad local</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 40 40%27%3E%3Crect width=%2740%27 height=%2740%27 rx=%2710%27 fill=%27%2353e5bb%27/%3E%3Ctext x=%2720%27 y=%2729%27 text-anchor=%27middle%27 font-family=%27sans-serif%27 font-weight=%27700%27 font-size=%2728%27 fill=%27%23090e17%27%3ES%3C/text%3E%3C/svg%3E">
   <link rel="stylesheet" href="styles.css?v=licencia-contacto">
-  <script defer src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js" integrity="sha384-EnyY0/GSHQGSxSgMwaIPzSESbqoOLSexfnSMN2AP+39Ckmn92stwABZynq1JyzdT" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/jspdf@4.2.1/dist/jspdf.umd.min.js" integrity="sha384-qovJwSBbRDPP5cEjCp8S0UP66wrvnjaa60XMOGzTNanrThcrGfXfnZkvgY8N1KT3" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
   <!-- Dependencias de lectura y exportación. Los módulos se cargan después del controlador. -->
-  <script defer src="https://cdn.jsdelivr.net/npm/exif-js@2.3.0/exif.min.js" integrity="sha384-yqKeVZUr8fkF/I96V/5ux1kEisGhis8cBjJzYx7whhOT8MmCs4CsSyDEFEswxUE2" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
-  <script defer src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js" integrity="sha384-weMABwrltA6jWR8DDe9Jp5blk+tZQh7ugpCsF3JwSA53WZM9/14PjS5LAJNHNjAI" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
-  <script defer src="app.js?v=visibilidad-planes-pro"></script>
-  <script defer src="modules-core.js?v=pro-online"></script>
-  <script defer src="modules-extended.js?v=security-20261230"></script>
+  <script defer src="app.js?v=procesamiento-local"></script>
+  <script defer src="anonymization.js?v=bounded-files"></script>
+  <script defer src="modules-core.js?v=procesamiento-local"></script>
+  <script defer src="modules-extended.js?v=procesamiento-local"></script>
   <script type="application/ld+json">
     {
       "@context": "https://schema.org",
@@ -128,9 +126,9 @@
       <div class="tool-grid">
         <div class="card">
           <h3><span class="step">1</span> Carga tu archivo</h3>
-          <label class="dropzone" id="dataDrop" for="dataFile"><span class="upload-icon" aria-hidden="true">↥</span><strong>Arrastra tu archivo aquí</strong><span>o haz clic para seleccionarlo</span><small>CSV o XLSX · Primera fila como encabezados</small><input id="dataFile" class="file-input" type="file" accept=".csv,.xlsx"></label>
+          <label class="dropzone" id="dataDrop" for="dataFile"><span class="upload-icon" aria-hidden="true">↥</span><strong>Arrastra tu archivo aquí</strong><span>o haz clic para seleccionarlo</span><small>CSV o XLSX · Hasta 8 MiB · Primera fila como encabezados</small><input id="dataFile" class="file-input" type="file" accept=".csv,.xlsx"></label>
           <div id="sheetControls" hidden><label for="sheetSelect">Hoja a procesar</label><select id="sheetSelect"></select></div>
-          <p id="fileInfo" class="muted">La vista previa muestra el resultado tras aplicar las reglas de detección.</p>
+          <button type="button" id="cancelData" class="button" hidden>Cancelar procesamiento</button><p id="fileInfo" class="muted">La vista previa muestra el resultado tras aplicar las reglas de detección.</p>
         </div>
         <div class="card">
           <h3><span class="step">2</span> Elige cómo protegerlos</h3>
@@ -183,7 +181,7 @@
     </section>
     <section id="panel-local" class="panel" role="tabpanel" aria-labelledby="tab-local" hidden>
       <div class="section-head"><div><div class="eyebrow">TRIAJE DE INCIDENTES</div><h2>Encuentra señales entre las líneas.</h2><p>Analiza cabeceras, enlaces y errores sin enviar su contenido.</p></div><span class="chip">EML / TXT / LOG</span></div>
-      <div class="card"><div class="input-row local-controls"><div><label for="analysisType">Tipo de análisis</label><select id="analysisType"><option value="auto">Detectar automáticamente</option><option value="email">Correo / cabeceras</option><option value="log">Archivo de log</option></select></div><label class="button file-button" for="localFile">Abrir archivo<input id="localFile" type="file" accept=".eml,.txt,.log" class="file-input"></label></div><label for="localText">Contenido a analizar</label><textarea id="localText" rows="12" spellcheck="false" placeholder="Pega aquí cabeceras de correo, un mensaje .eml o registros de acceso…"></textarea><div class="export-bar"><p id="localLimit">Gratis: primeras 100 líneas. Pro: análisis sin límite comercial.</p><div class="button-group"><button id="clearLocal" class="button">Limpiar</button><button id="analyzeLocal" class="button primary">Analizar contenido</button></div></div><p id="localFileInfo" class="muted"></p></div>
+      <div class="card"><div class="input-row local-controls"><div><label for="analysisType">Tipo de análisis</label><select id="analysisType"><option value="auto">Detectar automáticamente</option><option value="email">Correo / cabeceras</option><option value="log">Archivo de log</option></select></div><label class="button file-button" for="localFile">Abrir archivo<input id="localFile" type="file" accept=".eml,.txt,.log" class="file-input"></label></div><label for="localText">Contenido a analizar</label><textarea id="localText" rows="12" maxlength="4194304" spellcheck="false" placeholder="Pega aquí cabeceras de correo, un mensaje .eml o registros de acceso…"></textarea><div class="export-bar"><p id="localLimit">Gratis: primeras 100 líneas. Pro: análisis sin límite comercial.</p><div class="button-group"><button id="clearLocal" class="button">Limpiar</button><button id="analyzeLocal" class="button primary">Analizar contenido</button><button type="button" id="cancelLocal" class="button" hidden>Cancelar procesamiento</button></div></div><p id="localFileInfo" class="muted"></p></div>
       <div id="localResults" class="card result-card"><div class="empty-state"><span aria-hidden="true">≡</span>El reporte de incidentes aparecerá aquí.</div></div><div class="export-bar"><p>Las señales son heurísticas. Las cabeceras pegadas pueden estar falsificadas; no se valida criptográficamente DKIM.</p><button id="incidentDownload" class="button" disabled>Exportar reporte de incidentes PDF <span class="pro-tag">PRO</span></button></div>
       <section class="card result-card" aria-labelledby="plan-examples-local">
         <h3 id="plan-examples-local">Gratis y Pro en la práctica</h3>
@@ -198,6 +196,8 @@
       <div class="card">
         <label for="metadataFile">Imagen o documento</label>
         <input type="file" id="metadataFile" accept=".jpg,.jpeg,.png,.pdf">
+        <p>Hasta 16 MiB por archivo y 24 megapíxeles por imagen.</p>
+        <button type="button" id="cancelMetadata" class="button" hidden>Cancelar procesamiento</button>
         <pre id="metadataOutput" class="report-lines" role="status"></pre>
         <button id="metadataClean" class="button primary" disabled>Descargar copia limpia <span class="pro-tag">PRO</span></button>
         <p>Las imágenes se recodifican y pueden cambiar de tamaño en bytes o perder animación. En PDF se eliminan las propiedades de documento, los bloques de metadatos detectables y los adjuntos declarados. Revisa el contenido visible y otros datos incrustados antes de compartir. La edición invalida firmas digitales.</p>

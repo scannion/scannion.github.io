@@ -9,12 +9,15 @@ Suite estática para GitHub Pages. La raíz de publicación contiene los archivo
 | `index.html` | Pestañas, formularios, modal, política de contenido y fuentes oficiales. |
 | `styles.css` | Interfaz oscura, adaptable y con estados visibles de teclado. |
 | `app.js` | Activación, navegación, descarga y generación de PDF compartida. |
+| `anonymization.js` | Reglas compartidas de detección y transformación para vista previa y exportación. |
+| `file-processing.worker.js` | Lectura, análisis y exportación de archivos en un Web Worker cancelable. |
+| `https-audit.worker.js` | Consulta HEAD opcional en un Web Worker separado. |
 | `modules-core.js` | Anonimizador, DNS y auditoría de cabeceras, análisis de correos y registros. |
 | `modules-extended.js` | Metadatos, plantillas legales, inventario de certificados, contraseñas y auditor de suplantación. |
 | `analitica.html`, `analytics.js` | Página informativa de analítica opcional, separada de las herramientas. |
 | `filtro-ia.html`, `filtro-ia.js` | Seudonimización reversible de texto, con revisión manual y mapa en memoria. |
 
-Las dependencias se cargan con `defer` antes de los módulos. El controlador emite `scannion:plan` al inicializar o cambiar de plan. Las funciones de exportación comprueban el estado vigente.
+La página carga jsPDF con `defer`. El Web Worker de archivos carga SheetJS, EXIF-js y PDF-lib cuando la operación los requiere. El controlador emite `scannion:plan` al inicializar o cambiar de plan. Las funciones de exportación comprueban el estado vigente.
 
 | Dependencia CDN | Uso |
 | --- | --- |
@@ -23,7 +26,11 @@ Las dependencias se cargan con `defer` antes de los módulos. El controlador emi
 | [EXIF-js](https://cdn.jsdelivr.net/npm/exif-js@2.3.0/exif.min.js) | Etiquetas EXIF JPEG y EXIF embebido en PNG. |
 | [PDF-lib](https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js) | Propiedades de PDF y eliminación de bloques de metadatos. Canvas recodifica las imágenes. |
 
-Los scripts CDN se ejecutan en el origen de la página. Sus versiones se fijan en `index.html`; cada recurso usa integridad SHA-384 y CORS anónimo. Registra la versión, la URL y el hash al actualizar. Antes de publicar, comprueba las importaciones y exportaciones en el navegador. Los únicos destinos previstos de consultas son los CDN al cargar, el Worker y Gumroad al verificar una clave comercial, el Worker al emitir o consultar una constancia, Google DNS y crt.sh al buscar un dominio y el dominio solicitado si se ejecuta la auditoría HTTPS. Microsoft Clarity solo se carga con consentimiento en la página informativa `analitica.html`. La página de trabajo tiene otra política CSP que no autoriza sus scripts. La analítica concede almacenamiento para estadísticas y deniega el publicitario. No hay intermediario CORS. La directiva `connect-src https:` conserva la comprobación HTTPS opcional de dominios ingresados por el usuario. GitHub Pages entrega la CSP en HTML; una política como `frame-ancestors` requiere una cabecera de respuesta. El botón de compra solo admite URLs HTTPS de producto de `ionec.gumroad.com` sin parámetros ni fragmentos. La tarjeta se ingresa en Gumroad. Esta verificación protege de errores de configuración mientras el código publicado es confiable. La protección de las cuentas y de la rama de publicación se configura por separado.
+Las bibliotecas usan versiones fijas e integridad SHA-384. La página verifica jsPDF mediante SRI y el Web Worker verifica las demás bibliotecas al descargarlas, antes de ejecutarlas. Registra la versión, la URL y el hash al actualizar. Antes de publicar, comprueba las importaciones y exportaciones en el navegador.
+
+La CSP de la portada limita las conexiones a Google DNS, crt.sh y la API de licencias y constancias. El Web Worker de archivos contacta los CDN para descargar las bibliotecas. El Web Worker de HTTPS contacta únicamente el dominio solicitado para una consulta HEAD iniciada por el usuario, sin credenciales ni redirecciones. CORS puede impedir la lectura y, en ese caso, se pueden pegar las cabeceras. Microsoft Clarity solo se carga con consentimiento en `analitica.html`. GitHub Pages entrega la CSP de las páginas mediante HTML. La protección contra incrustación con `frame-ancestors` se configura mediante una cabecera de respuesta del alojamiento.
+
+El botón de compra solo admite URLs HTTPS de producto de `ionec.gumroad.com` sin parámetros ni fragmentos. La tarjeta se ingresa en Gumroad. Esta verificación protege de errores de configuración mientras el código publicado es confiable. La protección de las cuentas y de la rama de publicación se configura por separado.
 
 El filtro reversible se sirve como una página independiente. Su CSP bloquea las conexiones de red y no carga analítica ni bibliotecas externas. El texto original, las etiquetas y sus correspondencias se conservan en memoria. Una segunda generación reemplaza la correspondencia anterior. El resultado es seudonimizado, por lo que debes revisar también el contexto antes de copiarlo.
 
@@ -51,6 +58,8 @@ Los planes nuevos aplican 30 o 180 días exactos desde la compra de Gumroad. Las
 Consulta [el procedimiento de despliegue](_pro/README.md). El frontend ignora las activaciones de prueba antiguas y elimina su preferencia local al cargar.
 
 ## Límites operativos
+
+- Los Web Workers ofrecen cancelación y un tiempo máximo de 25 segundos por operación. Los límites de entrada son 8 MiB para hojas de cálculo, 4 MiB para correos y logs y 16 MiB para PDF e imágenes. Las imágenes admiten hasta 24 megapíxeles. El XLSX admite hasta 32 hojas, 300 000 celdas y 48 MiB descomprimidos. La vista previa de metadatos PNG y XMP tiene un presupuesto de 2 MiB por archivo y de 1 MiB por bloque de texto. El límite XMP se aplica a la inspección de metadatos, mientras PDF-lib analiza internamente otros objetos del PDF en el Web Worker.
 
 - Los resultados DNS parciales y NXDOMAIN quedan sin puntaje final. HSTS, CSP y X-Frame-Options ocultos por CORS requieren evidencia manual. La herramienta no enumera versiones TLS ni información del certificado mediante JavaScript.
 - crt.sh puede limitar consultas o no compartir sus respuestas con otros orígenes. Se admite pegar su JSON. Las fechas se evalúan en UTC; el inventario excluye patrones comodín y no comprueba que existan sitios activos.
