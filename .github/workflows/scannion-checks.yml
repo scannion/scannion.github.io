@@ -24,7 +24,7 @@ jobs:
       - name: Revisar sintaxis JavaScript
         shell: bash
         run: |
-          for archivo in app.js modules-core.js modules-extended.js analytics.js filtro-ia.js _pro/worker.mjs; do
+          for archivo in app.js anonymization.js modules-core.js modules-extended.js file-processing.worker.js https-audit.worker.js analytics.js filtro-ia.js _pro/worker.mjs; do
             node --check "$archivo"
           done
 

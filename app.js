@@ -9,7 +9,7 @@ try {
 } catch { /* Las activaciones antiguas se ignoran aunque el almacenamiento esté bloqueado. */ }
 const state = {
     pro: false,
-    workbook: null,
+    sheets: null,
     rows: [],
     headers: [],
     fileName: '',
@@ -29,6 +29,40 @@ function notify(message, error = false) {
         box.hidden = true;
     }, 7000);
 }
+function runLocalFileTask(cancelId, payload) {
+    const cancel = $(cancelId);
+    cancel.onclick?.();
+    return new Promise((resolve, reject) => {
+        const worker = new Worker('file-processing.worker.js?v=bounded-files');
+        const timer = setTimeout(() => fail('Se agotó el tiempo de procesamiento. Prueba con un archivo más pequeño.'), 25000);
+        let finished = false;
+        function finish() {
+            if (finished) return false;
+            finished = true;
+            clearTimeout(timer);
+            worker.terminate();
+            cancel.hidden = true;
+            cancel.onclick = null;
+            return true;
+        }
+        function fail(message) {
+            if (finish()) reject(new Error(message));
+        }
+        cancel.hidden = false;
+        cancel.onclick = () => fail('Procesamiento cancelado.');
+        worker.onmessage = ({ data }) => {
+            if (data.error) return fail(data.error);
+            if (finish()) resolve(data.value);
+        };
+        worker.onerror = event => {
+            event.preventDefault();
+            fail('No se pudo iniciar el procesamiento local.');
+        };
+        try { worker.postMessage(payload); }
+        catch { fail('No se pudo enviar el archivo al procesador local.'); }
+    });
+}
+
 function element(tag, text, className) {
     const node = document.createElement(tag);
     if (text !== undefined) node.textContent = text;

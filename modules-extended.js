@@ -1,256 +1,40 @@
 /* Inspección de documentos, borradores legales, transparencia de certificados y claves locales. */
 let metadataFile;
 let metadataToken = 0;
-let metadataKind;
-async function pngText(bytes, compressed) {
-  if (!compressed) return new TextDecoder().decode(bytes);
-  const reader = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate')).getReader();
-  const decoder = new TextDecoder();
-  let text = '', length = 0;
-  try {
-    for (;;) {
-      const { value, done } = await reader.read();
-      if (done) return text + decoder.decode();
-      length += value.length;
-      if (length > 1024 * 1024) return '[Texto comprimido demasiado extenso para la vista previa]';
-      text += decoder.decode(value, { stream: true });
-    }
-  } finally { await reader.cancel().catch(() => {}); }
-}
-async function imageMetadata(buffer, kind) {
-  const lines = [];
-  const readExif = input => {
-    if (!window.EXIF) return;
-    const tags = EXIF.readFromBinaryFile(input) || {};
-    for (const [name, value] of Object.entries(tags)) {
-      if (name !== 'thumbnail') lines.push(`${name}: ${Array.isArray(value) ? value.join(', ') : String(value)}`);
-    }
-  };
-  if (kind === 'jpeg') readExif(buffer);
-  else {
-    const view = new DataView(buffer);
-    const decode = new TextDecoder();
-    for (let pos = 8; pos + 12 <= view.byteLength;) {
-      const length = view.getUint32(pos);
-      if (length > view.byteLength - pos - 12) break;
-      const type = decode.decode(new Uint8Array(buffer, pos + 4, 4));
-      const bytes = new Uint8Array(buffer, pos + 8, length);
-      const keyEnd = bytes.indexOf(0);
-      const latin = new TextDecoder('iso-8859-1');
-      if (type === 'tEXt' && keyEnd > 0) lines.push(`${latin.decode(bytes.slice(0, keyEnd))}: ${latin.decode(bytes.slice(keyEnd + 1))}`);
-      if ((type === 'zTXt' || type === 'iTXt') && keyEnd > 0) {
-        const key = latin.decode(bytes.slice(0, keyEnd));
-        try {
-          if (type === 'zTXt') lines.push(`${key}: ${await pngText(bytes.slice(keyEnd + 2), true)}`);
-          else {
-            const languageEnd = bytes.indexOf(0, keyEnd + 3);
-            const titleEnd = languageEnd < 0 ? -1 : bytes.indexOf(0, languageEnd + 1);
-            if (titleEnd < 0) throw new Error('PNG iTXt incompleto');
-            lines.push(`${key}: ${await pngText(bytes.slice(titleEnd + 1), bytes[keyEnd + 1] === 1)}`);
-          }
-        } catch { lines.push(`${key}: bloque ${type} detectado, contenido ilegible`); }
-      }
-      if (type === 'iCCP') lines.push(`Perfil de color: ${latin.decode(bytes.slice(0, Math.max(0, keyEnd)))}`);
-      if (type === 'tIME' && length === 7) {
-        const timestamp = [view.getUint16(pos + 8), ...bytes.slice(2)].map(value => String(value).padStart(2, '0'));
-        lines.push(`Modificación PNG (UTC): ${timestamp.slice(0, 3).join('-')} ${timestamp.slice(3).join(':')}`);
-      }
-      // EXIF-js recibe EXIF en un segmento JPEG APP1; PNG guarda el mismo TIFF en eXIf.
-      if (type === 'eXIf' && length <= 65527) {
-        const app1 = new Uint8Array(length + 14);
-        app1.set([255, 216, 255, 225, (length + 8) >> 8, (length + 8) & 255, 69, 120, 105, 102, 0, 0]);
-        app1.set(bytes, 12);
-        app1.set([255, 217], length + 12);
-        readExif(app1.buffer);
-      }
-      if (type === 'IEND') break;
-      pos += length + 12;
-    }
-  }
-  return lines;
-}
-// Chromium builds a styled error document for malformed XML via DOMParser.
-// Read only the XMP fields we display, without creating a DOM or expanding declared entities.
-function readXmpFields(xml) {
-  const fields = new Set(['creator', 'CreatorTool', 'Producer', 'CreateDate', 'ModifyDate', 'title']);
-  const localName = name => name.split(':').at(-1);
-  const entities = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'" };
-  const decode = value => value.replace(/&(?:#x([\da-fA-F]+)|#(\d+)|(amp|lt|gt|quot|apos));|&/g, (entity, hex, decimal, name) => {
-    if (name) return entities[name];
-    const point = hex ? parseInt(hex, 16) : Number(decimal);
-    if (!(point === 9 || point === 10 || point === 13 || (point >= 32 && point <= 0xd7ff) ||
-          (point >= 0xe000 && point <= 0xfffd) || (point >= 0x10000 && point <= 0x10ffff))) {
-      throw new Error('Entidad XML no válida');
-    }
-    return String.fromCodePoint(point);
-  });
-  const tokens = /<!--[\s\S]*?-->|<\?[\s\S]*?\?>|<!\[CDATA\[([\s\S]*?)\]\]>|<\/([\w:.-]+)\s*>|<([\w:.-]+)((?:\s+[\w:.-]+\s*=\s*(?:"[^"<]*"|'[^'<]*'))*)\s*(\/?)>|([^<]+)/y;
-  const attributes = /([\w:.-]+)\s*=\s*("([^"]*)"|'([^']*)')/g;
-  const values = new Map();
-  const description = new Map();
-  const stack = [];
-  let seenRoot = false;
-
-  for (let offset = 0; offset < xml.length;) {
-    tokens.lastIndex = offset;
-    const token = tokens.exec(xml);
-    if (!token) return null;
-    offset = tokens.lastIndex;
-    const [, cdata, close, open, attrs, selfClosing, text] = token;
-
-    if (open) {
-      if (!stack.length) {
-        if (seenRoot) return null;
-        seenRoot = true;
-      }
-      const field = localName(open);
-      const names = new Set();
-      for (const [, name, , doubleQuoted, singleQuoted] of attrs.matchAll(attributes)) {
-        if (names.has(name)) return null;
-        names.add(name);
-        const value = decode(doubleQuoted ?? singleQuoted);
-        const attrField = localName(name);
-        if (field === 'Description' && fields.has(attrField) && !description.has(attrField)) {
-          description.set(attrField, value);
-        }
-      }
-      if (!selfClosing) {
-        const capture = fields.has(field) && !values.has(field) ? [] : null;
-        stack.push({ name: open, field, capture, destination: capture ?? stack.at(-1)?.destination });
-      }
-    } else if (close) {
-      const node = stack.pop();
-      if (node?.name !== close) return null;
-      if (node.capture) values.set(node.field, node.capture.join('').trim());
-    } else if (cdata !== undefined || text !== undefined) {
-      if (!stack.length) {
-        if (cdata !== undefined || text.trim()) return null;
-      } else {
-        const value = cdata ?? decode(text);
-        stack.at(-1).destination?.push(value);
-      }
-    }
-  }
-  if (!seenRoot || stack.length) return null;
-  return [...fields].flatMap(field => {
-    const value = values.get(field) || description.get(field);
-    return value ? [`XMP ${field}: ${value}`] : [];
-  });
-}
-
-function pdfMetadata(pdf) {
-  const read = [
-    ['Título', 'getTitle'], ['Autor', 'getAuthor'], ['Asunto', 'getSubject'], ['Palabras clave', 'getKeywords'],
-    ['Software creador', 'getCreator'], ['Productor', 'getProducer'],
-    ['Creación', 'getCreationDate'], ['Modificación', 'getModificationDate']
-  ];
-  const lines = read.flatMap(([label, method]) => {
-    try {
-      const value = pdf[method]();
-      return value ? [`${label}: ${value instanceof Date ? value.toISOString() : value}`] : [];
-    } catch { return [`${label}: campo no legible`]; }
-  });
-  const { PDFName, PDFDict, decodePDFRawStream, PDFRawStream } = PDFLib;
-  const keys = ['Metadata', 'PieceInfo'];
-  const dicts = [...pdf.context.enumerateIndirectObjects()].flatMap(([, obj]) =>
-    obj instanceof PDFDict ? [obj] : obj.dict instanceof PDFDict ? [obj.dict] : []);
-  for (const key of keys) {
-    const count = dicts.filter(dict => dict.has(PDFName.of(key))).length;
-    if (count) lines.push(`${key}: ${count} bloque(s) adicionales detectados`);
-  }
-  for (const dict of dicts) {
-    try {
-      const stream = dict.lookup(PDFName.of('Metadata'));
-      if (!(stream instanceof PDFRawStream)) continue;
-      const bytes = decodePDFRawStream(stream).decode();
-      if (bytes.length > 1024 * 1024) continue;
-      const fields = readXmpFields(new TextDecoder().decode(bytes));
-      if (fields) lines.push(...fields);
-      else lines.push('XMP: bloque detectado, contenido ilegible.');
-    } catch {
-      lines.push('XMP: bloque detectado, contenido ilegible.');
-    }
-  }
-  return lines;
-}
-function stripPdfMetadata(pdf) {
-  const { PDFName, PDFDict, PDFArray, PDFRef } = PDFLib;
-  const removedKeys = ['Metadata', 'PieceInfo', 'LastModified', 'EmbeddedFiles', 'AF', 'EF'];
-  // Se conserva la estructura del documento y se purgan los objetos desconectados del catálogo.
-  const visited = new Set();
-  function visit(obj) {
-    if (!obj || visited.has(obj)) return;
-    visited.add(obj);
-    if (obj instanceof PDFRef) return visit(pdf.context.lookup(obj));
-    if (obj.dict instanceof PDFDict) visit(obj.dict);
-    if (obj instanceof PDFDict) {
-      removedKeys.forEach(key => obj.delete(PDFName.of(key)));
-      obj.values().forEach(visit);
-    } else if (obj instanceof PDFArray) obj.asArray().forEach(visit);
-  }
-  delete pdf.context.trailerInfo.Info;
-  visit(pdf.context.trailerInfo.Root);
-  for (const [ref] of pdf.context.enumerateIndirectObjects()) {
-    if (!visited.has(ref)) pdf.context.delete(ref);
-  }
-}
+let legalDraft;
 $('metadataFile').addEventListener('change', async event => {
   const file = event.target.files[0];
+  event.target.value = '';
   const token = ++metadataToken;
+  $('cancelMetadata').onclick?.();
   metadataFile = null;
   $('metadataClean').disabled = true;
-  $('metadataOutput').textContent = '';
+  const output = $('metadataOutput');
+  output.textContent = '';
   if (!file) return;
   try {
-    const buffer = await file.arrayBuffer();
-    const bytes = new Uint8Array(buffer);
-    const signature = bytes.slice(0, 8).join(',');
-    const pdf = new TextDecoder().decode(bytes.slice(0, 5)) === '%PDF-';
-    const kind = pdf ? 'pdf' : signature.startsWith('255,216,255') ? 'jpeg' : signature === '137,80,78,71,13,10,26,10' ? 'png' : '';
-    if (!kind) throw new Error('Selecciona un archivo JPG, PNG o PDF válido.');
-    if (!hasLibrary(pdf ? 'PDFLib' : 'EXIF')) throw new Error('No se cargó la biblioteca de metadatos.');
-    const lines = pdf
-      ? pdfMetadata(await PDFLib.PDFDocument.load(buffer, { updateMetadata: false }))
-      : await imageMetadata(buffer, kind);
-    if (!pdf) {
-      const image = await createImageBitmap(file);
-      lines.unshift(`Dimensiones: ${image.width} × ${image.height}`);
-      image.close();
-    }
+    if (file.size > 16 * 1024 * 1024 || !file.size) throw new Error('Selecciona un JPG, PNG o PDF de hasta 16 MiB.');
+    const { lines } = await runLocalFileTask('cancelMetadata', { action: 'inspect', file });
     if (token !== metadataToken) return;
     metadataFile = file;
-    metadataKind = kind;
-    $('metadataOutput').textContent = [file.name, ...lines, ...(lines.length ? [] : ['Sin metadatos legibles en los campos inspeccionados.'])].join('\n');
+    output.textContent = [file.name, ...lines, ...(lines.length ? [] : ['Sin metadatos legibles en los campos inspeccionados.'])].join('\n');
     $('metadataClean').disabled = false;
-  } catch (error) { if (token === metadataToken) $('metadataOutput').textContent = error.message; }
+  } catch (error) { if (token === metadataToken) output.textContent = error.message; }
 });
 $('metadataClean').addEventListener('click', async () => {
   if (!metadataFile || !requirePro()) return;
-  const file = metadataFile, kind = metadataKind, token = metadataToken;
+  const token = metadataToken;
   $('metadataClean').disabled = true;
   try {
-    let blob;
-    if (kind === 'pdf') {
-      const pdf = await PDFLib.PDFDocument.load(await file.arrayBuffer(), { updateMetadata: false });
-      stripPdfMetadata(pdf);
-      blob = new Blob([await pdf.save({ updateFieldAppearances: false })], { type: 'application/pdf' });
-    } else {
-      const image = await createImageBitmap(file);
-      const canvas = element('canvas');
-      try {
-        canvas.width = image.width;
-        canvas.height = image.height;
-        canvas.getContext('2d').drawImage(image, 0, 0);
-        blob = await new Promise(resolve => canvas.toBlob(resolve, `image/${kind}`, .95));
-      } finally { image.close(); }
-    }
-    if (!blob) throw new Error('No se pudo recodificar el archivo.');
-    if (token === metadataToken && state.pro) download(blob, `Scannion_limpio.${kind === 'jpeg' ? 'jpg' : kind}`);
-  } catch { notify('No se pudo crear la copia limpia. El archivo original sigue intacto.', true); }
-  finally { if (token === metadataToken) $('metadataClean').disabled = false; }
+    const { blob, kind } = await runLocalFileTask('cancelMetadata', { action: 'clean', file: metadataFile });
+    if (token === metadataToken && requirePro()) download(blob, `Scannion_limpio.${kind === 'jpeg' ? 'jpg' : kind}`);
+  } catch (error) {
+    if (token === metadataToken) notify(error.message, true);
+  } finally {
+    if (token === metadataToken) $('metadataClean').disabled = false;
+  }
 });
 
-let legalDraft;
 function makeLegalDraft(data) {
   const value = key => String(data.get(key) || '').trim() || '[Completar antes de publicar]';
   const responsible = value('responsible'), contact = value('contact'), sector = value('sector');
