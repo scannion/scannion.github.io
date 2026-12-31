@@ -26,7 +26,7 @@
   <!-- Dependencias de lectura y exportación. Los módulos se cargan después del controlador. -->
   <script defer src="https://cdn.jsdelivr.net/npm/exif-js@2.3.0/exif.min.js" integrity="sha384-yqKeVZUr8fkF/I96V/5ux1kEisGhis8cBjJzYx7whhOT8MmCs4CsSyDEFEswxUE2" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js" integrity="sha384-weMABwrltA6jWR8DDe9Jp5blk+tZQh7ugpCsF3JwSA53WZM9/14PjS5LAJNHNjAI" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
-  <script defer src="app.js?v=gestionar-licencia-pro"></script>
+  <script defer src="app.js?v=plan-pro-180-dias"></script>
   <script defer src="modules-core.js?v=pro-online"></script>
   <script defer src="modules-extended.js?v=security-20261230"></script>
   <script type="application/ld+json">
@@ -332,9 +332,9 @@
           <p id="pro30Pending">Compra aún no disponible.</p>
         </div>
         <div>
-          <h3>Pro 6 meses · $39</h3>
-          <p>Un solo pago. Vigencia de 6 meses naturales desde la compra.</p>
-          <a id="buyPro6" class="button" hidden>Obtener Pro 6 meses</a>
+          <h3>Pro 180 días · $39</h3>
+          <p>Un solo pago. Vigencia de 180 días exactos desde la compra.</p>
+          <a id="buyPro6" class="button" hidden>Obtener Pro 180 días</a>
           <p id="pro6Pending">Compra aún no disponible.</p>
         </div>
       </div>
@@ -383,7 +383,7 @@
           <label for="licensePlan">Tipo de compra</label>
           <select id="licensePlan">
             <option id="licensePlan30" value="pro30" disabled hidden>Pro 30 días</option>
-            <option id="licensePlan6" value="pro6" disabled hidden>Pro 6 meses</option>
+            <option id="licensePlan6" value="pro6" disabled hidden>Pro 180 días</option>
           </select>
         </div>
         <label for="licenseKey">Clave de licencia</label>
