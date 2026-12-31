@@ -4,7 +4,7 @@
 
 ## Español
 
-Scannion es una suite web de seguridad y privacidad que se ejecuta en el navegador. Su plan gratuito permite anonimizar datos para apoyar el cumplimiento de la **LOPDP Ecuador**, auditar la configuración del correo de un dominio y analizar archivos sin subirlos a un servidor.
+Scannion, herramienta de privacidad para anonimizar CSV y Excel sin subir archivos. Su plan gratuito permite enmascarar datos para apoyar el cumplimiento de la **LOPDP Ecuador**, auditar la configuración del correo de un dominio y analizar archivos en el navegador.
 
 - **Anonimización de datos:** enmascara cédulas ecuatorianas, RUC, correos, teléfonos y nombres en archivos CSV y Excel.
 - **DNS Audit:** revisa SPF, DMARC y MX. Pro añade revisión de cabeceras HTTPS y exportación de informes.
@@ -15,7 +15,7 @@ Los archivos se procesan localmente. Las consultas DNS y de certificados envían
 
 ## English
 
-Scannion is a **Client-Side Security** and privacy toolkit with a free plan. Use it to mask personal data for privacy workflows under Ecuador’s personal data protection law (LOPDP Ecuador), review domain settings, and inspect files without uploading them to a server.
+Scannion is a **Client-Side Security** and privacy tool for anonymizing CSV and Excel files without uploading them. The free plan supports privacy workflows under Ecuador’s personal data protection law (LOPDP Ecuador), domain security checks, and local file inspection.
 
 - **Data masking:** mask Ecuadorian national IDs, RUC tax IDs, emails, phone numbers, and names in CSV and Excel files.
 - **DNS Audit:** check SPF, DMARC, and MX records. Pro adds HTTPS header review and report exports.
